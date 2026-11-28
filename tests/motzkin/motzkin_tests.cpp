@@ -599,7 +599,7 @@ TEST_CASE("motzkin G9b order invariants over seeded ranks", "[motzkin]") {
     const u64 m = kM[n];
     u64 prev = 0u;
     for (u64 i = 0u; i < 3000u; ++i) {
-      const u64 k = (m - 1u > 0u) ? sm(0x6000000ull * (n + 1u) + i) % (m - 1u) : 0u;
+      const u64 k = (m > 1u) ? sm(0x6000000ull * (n + 1u) + i) % (m - 1u) : 0u;
       u64 a = 0u;
       u64 b = 0u;
       u64 back = 0u;

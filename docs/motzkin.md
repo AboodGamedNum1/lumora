@@ -137,7 +137,7 @@ The first head (1d11f8d) computed the kept high part of the word as `(mask >> (s
 
 All mutant runs below were made serially (one mutant at a time, one core; nothing else ran at the same time). 289 mechanical source mutants of `motzkin.cpp` were generated (one change each, over the code after the namespace line: comparison and arithmetic operators, `&&` and `||`, increments, shifts and bit operators, integer constants plus or minus 1, the character codes kU, kF, kD swapped, and removal of single statements). 8 do not compile and were not run (`L42_56_x`, `L42_60_x`, `L138_30_x`, `L138_34_x`, `L154_74_x`, `L154_78_x`, `L167_24_x`, `L167_28_x`; type errors), so 281 were run against the whole final test file (limit 40 s each). The whole set was rerun from the start after the test and library edits of the second commit. Names are `L<line>_<column>_<new text>` (line numbers of the committed `motzkin.cpp`).
 
-Source, test and reference files as mutated and as committed (full md5): `core/motzkin/motzkin.cpp` f337dbae2f6aff5393fe2d83638c99d5, `tests/motzkin/motzkin_tests.cpp` aafa9331b23a0e1f0781c1065672012c, `tools/motzkin_ref.py` 65dc67301155b7221b34098673f0c395.
+Source, test and reference files as mutated and as committed (full md5): `core/motzkin/motzkin.cpp` f337dbae2f6aff5393fe2d83638c99d5, `tests/motzkin/motzkin_tests.cpp` 0810c82d12163e35508bea8dbb233cda, `tools/motzkin_ref.py` 65dc67301155b7221b34098673f0c395.
 
 Result classes (each mutant in exactly one): 235 killed by a failed assertion; 27 killed by an abnormal end, each diagnosed from its own run (below); 19 passed the whole suite, each with an equivalence argument below. No timeouts and no mutant that did not finish, so there is no step-limited class. 235 + 27 + 19 = 281.
 
