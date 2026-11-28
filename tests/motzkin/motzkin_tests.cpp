@@ -29,8 +29,10 @@ constexpr u64 kTotalG4 = 1344379u;
 constexpr u64 kDigestG5 = 0x03B96E46904487E2ULL;
 constexpr u64 kTotalG5 = 1398101u;
 constexpr u64 kValidG5 = 3562u;
-constexpr u64 kDigestG6 = 0x38410FB8720B15E1ULL;
-constexpr u64 kTotalG6 = 32572u;
+constexpr u64 kDigestG6 = 0x1F9B9BE0336EE2E2ULL;
+constexpr u64 kTotalG6 = 320572u;
+constexpr u64 kDigestG9First = 0xC4869A5B67611DD0ULL;
+constexpr u64 kDigestG9Last = 0x2FF47B14ED7C33A4ULL;
 constexpr u64 kDigestG7 = 0x30F26FF05B8A6E7DULL;
 constexpr u64 kTotalG7 = 64000u;
 constexpr u64 kM[33] = {1u, 1u, 2u, 4u, 9u, 21u, 51u, 127u, 323u, 835u, 2188u, 5798u, 15511u, 41835u, 113634u, 310572u, 853467u, 2356779u, 6536382u, 18199284u, 50852019u, 142547559u, 400763223u, 1129760415u, 3192727797u, 9043402501u, 25669818476u, 73007772802u, 208023278209u, 593742784829u, 1697385471211u, 4859761676391u, 13933569346707u};
@@ -395,7 +397,7 @@ TEST_CASE("motzkin G5 every 2n-bit mask for n = 0..10", "[motzkin]") {
   CHECK(digest == kDigestG5);
 }
 
-TEST_CASE("motzkin G6 and G7 sampled ranks and next walks for n = 17..32", "[motzkin]") {
+TEST_CASE("motzkin G6 and G7 sampled ranks (20000 per n) and next walks for n = 17..32", "[motzkin]") {
   Probe pr;
   u64 digest = kFnv0;
   u64 wdigest = kFnv0;
@@ -415,7 +417,7 @@ TEST_CASE("motzkin G6 and G7 sampled ranks and next walks for n = 17..32", "[mot
     std::sort(fixed.begin(), fixed.end());
     fixed.erase(std::unique(fixed.begin(), fixed.end()), fixed.end());
     std::vector<u64> ranks = fixed;
-    for (u64 i = 0u; i < 2000u; ++i) ranks.push_back(sm(0x2000000ull * n + i) % m);
+    for (u64 i = 0u; i < 20000u; ++i) ranks.push_back(sm(0x2000000ull * n + i) % m);
     const std::size_t first_seeded = fixed.size();
     for (std::size_t idx = 0u; idx < ranks.size(); ++idx) {
       const u64 k = ranks[idx];
@@ -590,7 +592,7 @@ TEST_CASE("motzkin G8e final height 1", "[motzkin]") { run_class(kFh1); }
 TEST_CASE("motzkin G8f final height 2", "[motzkin]") { run_class(kFh2); }
 TEST_CASE("motzkin G8g random 64-bit masks", "[motzkin]") { run_class(kRand); }
 
-TEST_CASE("motzkin G9 order invariants over seeded ranks", "[motzkin]") {
+TEST_CASE("motzkin G9b order invariants over seeded ranks", "[motzkin]") {
   Probe pr;
   u64 fails = 0u;
   for (u32 n = 0u; n <= 32u; ++n) {
@@ -617,4 +619,133 @@ TEST_CASE("motzkin G9 order invariants over seeded ranks", "[motzkin]") {
   }
   CHECK(fails == 0u);
   CHECK(pr.bad == 0u);
+}
+
+namespace {
+// Smallest and largest completion of a prefix (oracles built by the plain feasibility rule, not by the library): a character is allowed when the height stays
+// between 0 and the number of characters still to place.
+bool extend(u64* mask, u32 n, u32 pos, u32* h, bool largest) {  // fills characters pos..n-1
+  for (u32 i = pos; i < n; ++i) {
+    const u32 left = n - i - 1u;
+    const u32 order_small[3] = {0u, 1u, 2u};
+    const u32 order_large[3] = {2u, 1u, 0u};
+    bool placed = false;
+    for (u32 t = 0u; t < 3u && !placed; ++t) {
+      const u32 c = largest ? order_large[t] : order_small[t];
+      const int nh = static_cast<int>(*h) + (c == 0u ? 1 : (c == 2u ? -1 : 0));
+      if (nh < 0 || static_cast<u32>(nh) > left) continue;
+      *h = static_cast<u32>(nh);
+      *mask = (*mask << 2u) | c;
+      placed = true;
+    }
+    if (!placed) return false;
+  }
+  return *h == 0u;
+}
+}  // namespace
+
+TEST_CASE("motzkin G7b last word of each prefix and its next, every n = 1..32", "[motzkin]") {
+  Probe pr;
+  u64 fails = 0u;
+  u64 checked = 0u;
+  for (u32 n = 1u; n <= 32u; ++n) {
+    // prefixes of length 1 to 3 (as many as fit in n)
+    for (u32 len = 1u; len <= 3u && len <= n; ++len) {
+      u32 total = 1u;
+      for (u32 t = 0u; t < len; ++t) total *= 3u;
+      for (u32 code = 0u; code < total; ++code) {
+        u64 pre = 0u;
+        u32 h = 0u;
+        bool ok = true;
+        u32 c = code;
+        u32 digits[3] = {0u, 0u, 0u};
+        for (u32 t = 0u; t < len; ++t) {
+          digits[len - 1u - t] = c % 3u;
+          c /= 3u;
+        }
+        for (u32 t = 0u; t < len && ok; ++t) {
+          const int nh = static_cast<int>(h) + (digits[t] == 0u ? 1 : (digits[t] == 2u ? -1 : 0));
+          if (nh < 0 || static_cast<u32>(nh) > n - t - 1u) ok = false;
+          else h = static_cast<u32>(nh);
+          pre = (pre << 2u) | digits[t];
+        }
+        if (!ok) continue;
+        u64 last = pre;
+        u32 hl = h;
+        if (!extend(&last, n, len, &hl, true)) {
+          ++fails;
+          continue;
+        }
+        ++checked;
+        u64 r = 0u;
+        u64 nx = 0u;
+        u64 want = 0u;
+        if (pr.rank(last, n, r) != MoResult::Ok) ++fails;
+        const MoResult nc = pr.next(last, n, nx);
+        if (r == kM[n] - 1u) {
+          if (nc != MoResult::NoNext) ++fails;
+        } else {
+          if (nc != MoResult::Ok || pr.unrank(n, r + 1u, want) != MoResult::Ok || want != nx) ++fails;
+          if (!valid_oracle(nx, n) || !(last < nx)) ++fails;
+          u64 r2 = 0u;
+          if (pr.rank(nx, n, r2) != MoResult::Ok || r2 != r + 1u) ++fails;
+        }
+      }
+    }
+    // the last word that starts with U has the first word that starts with F as its next (n >= 2; n = 1 has only F)
+    if (n >= 2u) {
+      u64 lastu = 0u;
+      u32 hu = 1u;
+      lastu = 0u;  // the first character U (0b00)
+      u64 firstf = 1u;
+      u32 hf = 0u;
+      u64 nx = 0u;
+      if (!extend(&lastu, n, 1u, &hu, true) || !extend(&firstf, n, 1u, &hf, false)) ++fails;
+      if (pr.next(lastu, n, nx) != MoResult::Ok || nx != firstf) ++fails;
+    }
+  }
+  u64 v = 0u;
+  // n = 32: U, D, then thirty F is the last word that starts with U (rank 9073807670315); its next starts with F
+  const u64 udf = (2ull << 60u) | 0x0555555555555555ull;  // U (00), D (10), then thirty F (01)
+  if (pr.rank(udf, 32u, v) != MoResult::Ok || v != 9073807670315ull) ++fails;
+  if (pr.next(udf, 32u, v) != MoResult::Ok) ++fails;
+  u64 want = 0u;
+  if (pr.unrank(32u, 9073807670316ull, want) != MoResult::Ok || want != v || (v >> 62u) != 1u) ++fails;
+  CHECK(fails == 0u);
+  CHECK(pr.bad == 0u);
+  CHECK(checked > 0u);
+}
+
+TEST_CASE("motzkin G9 n = 32 first and last 100000 words as next chains", "[motzkin]") {
+  Probe pr;
+  u64 fails = 0u;
+  u64 digests[2] = {kFnv0, kFnv0};
+  for (u32 part = 0u; part < 2u; ++part) {
+    const u64 start = part == 0u ? 0u : kM[32] - 100000u;
+    u64 mask = 0u;
+    if (pr.unrank(32u, start, mask) != MoResult::Ok) ++fails;
+    u64 prev_rank = 0u;
+    for (u64 i = 0u; i < 100000u; ++i) {
+      u64 r = 0u;
+      digests[part] = fold(digests[part], mask);
+      if (pr.rank(mask, 32u, r) != MoResult::Ok || r != start + i) ++fails;
+      if (i != 0u && !(r > prev_rank)) ++fails;
+      prev_rank = r;
+      u64 nx = 0u;
+      const MoResult nc = pr.next(mask, 32u, nx);
+      if (start + i == kM[32] - 1u) {
+        if (nc != MoResult::NoNext) ++fails;
+        break;
+      }
+      if (nc != MoResult::Ok || !(mask < nx)) {
+        ++fails;
+        break;
+      }
+      mask = nx;
+    }
+  }
+  CHECK(fails == 0u);
+  CHECK(pr.bad == 0u);
+  CHECK(digests[0] == kDigestG9First);
+  CHECK(digests[1] == kDigestG9Last);
 }

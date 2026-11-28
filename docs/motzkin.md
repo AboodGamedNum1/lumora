@@ -44,10 +44,12 @@ Extents (the digests, totals and per-n tables are constants in the test, produce
 | G3 | check order for all three functions (null before n before mask before rank), `*out` untouched with guard cells on both sides | about 100 | none |
 | G4 | every word for n = 0..16 in lexicographic order, each: unrank(i) = word, rank(word) = i, next(previous) = word, strictly increasing, NoNext at the end | 1344379 words (3 calls each), M_n per n asserted | `0xB4CA3E20388D901B` |
 | G5 | every 2n-bit mask for n = 0..10 (1398101 masks, 3562 valid = sum of M_n); valid ones by rank, unrank and next, invalid ones BadMask from rank and next | 1398101 masks | `0x03B96E46904487E2` |
-| G6 | n = 17..32: boundary ranks (0..3, M-4..M-1, every power of ten p with p - 1, p, p + 1 below M) and 2000 seeded ranks per n (`sm(0x2000000 n + i) mod M_n`): unrank, rank back, next equals unrank(r + 1) or NoNext at M - 1, mask below next mask, both valid by the height loop | 32572 ranks | `0x38410FB8720B15E1` |
+| G6 | n = 17..32: boundary ranks (0..3, M-4..M-1, every power of ten p with p - 1, p, p + 1 below M; 572 ranks in all) and 20000 seeded ranks per n (`sm(0x2000000 n + i) mod M_n`, 320000 in all): unrank, rank back, next equals unrank(r + 1) or NoNext at M - 1, mask below next mask, both valid by the height loop | 320572 ranks | `0x1F9B9BE0336EE2E2` |
 | G7 | 40-step walks of `next` from the first 100 seeded ranks of each n = 17..32, each step against the digest of the reference's unrank(r + j) | 64000 steps | `0x30F26FF05B8A6E7D` |
+| G7b | every n = 1..32: the last word that starts with each prefix of length 1 to 3 (largest completion by the plain feasibility rule) and its next, against unrank(rank + 1), rank(next) = rank + 1, valid, and above the word; the last word that starts with U has the first word that starts with F as its next (n >= 2); n = 32: U, D and thirty F (rank 9073807670315) | all valid prefixes, 32 values of n | none |
+| G9 | n = 32: the first 100000 words (ranks 0..99999) and the last 100000 words (ranks M-100000..M-1) as next chains: rank strictly increasing, rank(word_i) = start + i, next(word) above the word, NoNext at M - 1 | 200000 words | `0xC4869A5B67611DD0` (first), `0x2FF47B14ED7C33A4` (last) |
 | G8 | edited and random masks, seven classes, see below | 12.0 million attempts | per class |
-| G9 | 3000 seeded ranks per n = 0..32 below M_n - 1: unrank(r) < unrank(r + 1), rank round trips and next = unrank(r + 1) | about 99000 | none |
+| G9b | 3000 seeded ranks per n = 0..32 below M_n - 1: unrank(r) < unrank(r + 1), rank round trips and next = unrank(r + 1) | about 99000 | none |
 
 The seeded draws use splitmix at fixed stream positions; the test and the reference both write the generators out in full.
 
@@ -109,42 +111,78 @@ Per class and per n, attempts / valid edits / distinct invalid masks / repeats o
 
 ## Local runtimes
 
-gcc 11.4.0, `-O1`, ASan + UBSan, one core, base 4abfdd3; 14 test cases, 73 assertions; whole binary 4.6 s; every case under 1.4 s (per case, from `-d yes`, one run):
-- 1.329 s: G4 every word n = 0..16
-- 1.029 s: G8g random masks
-- 0.614 s: G8a flips
-- 0.378 s: G8f final height 2
-- 0.337 s: G8e final height 1
-- 0.261 s: G8b pair 0b11
-- 0.260 s: G9 order invariants
-- 0.125 s: G6 and G7 sampled ranks and next walks
-- 0.095 s: G8d negative prefix
-- 0.075 s: G8c bits at or above 2n
-- 0.036 s: G5 every mask n up to 10
+gcc 11.4.0, `-O1`, ASan + UBSan, one core, base 4abfdd3; 16 test cases, 80 assertions, whole binary 5.9 s; every case under 1.4 s (per case, from `-d yes`, one run):
+- 1.324 s: G4 every word n = 0..16
+- 1.166 s: G6 and G7 sampled ranks (20000 per n) and next walks
+- 1.025 s: G8g random masks
+- 0.596 s: G8a flips
+- 0.371 s: G8f final height 2
+- 0.330 s: G8e final height 1
+- 0.325 s: G9 n = 32 first and last 100000 chains
+- 0.259 s: G9b order invariants
+- 0.258 s: G8b pair 0b11
+- 0.094 s: G8d negative prefix
+- 0.074 s: G8c bits at or above 2n
+- 0.032 s: G5 every mask n up to 10
+- 0.001 s: G7b last word of each prefix
 - 0.000 s: G1, G2, G3
 
-There are no timing assertions. The reference commands, all run: `header` (under 1 s), `check` (about 10 s) and `emit` (about 22 s). The mutation passes ran serially.
+There are no timing assertions. The reference commands, all run: `header` (under 1 s), `check` (about 10 s) and `emit` (about 40 s).
+
+## Review finding: the n = 32 edge of `motzkin_next`
+
+The first head (1d11f8d) computed the kept high part of the word as `(mask >> (sh + 2)) << (sh + 2)`. When the first character of an n = 32 word is the one raised, sh + 2 is 64: a shift by 64, which is undefined behaviour and gave a wrong next word for the last word that starts with U (U, D and thirty F, rank 9073807670315). Neither the sampled nor the exhaustive extents of that head contained this word. It was found in review, not by the tests or the mutants of that head. The fix (second commit) keeps nothing when the shift would be 64 (`keep >= 64`), with no shift by 64. G7b now covers it for every n from 1 to 32, and G9 and G6 were restored to the approved extents. Checked: the previous library with the new tests fails G7b with the sanitizer's shift report (and passes G6 and G9, which do not contain that word).
 
 ## Mutation testing
 
-288 mechanical source mutants of `motzkin.cpp` were generated (one change each, over the code after the namespace line: comparison and arithmetic operators, `&&` and `||`, increments, shifts and bit operators, integer constants plus or minus 1, the character codes kU, kF, kD swapped, and removal of single statements), 8 do not compile and were not run, so 280 were run, each against the whole final test file, serially, limit 40 s per mutant. One more mutant was made by hand (the cost mutant below). Each mutant is in exactly one class. Source and test files as mutated and as committed (full md5): `core/motzkin/motzkin.cpp` de8c3a4e5ad459a7b54ba228fc62e1ae, `tests/motzkin/motzkin_tests.cpp` ba593fd29a5689b9a352c81dff8ac9e0, `tools/motzkin_ref.py` 630c8670f61ac833f3c9c12e8e805aac. The test file was not changed between the run and the commit.
+All mutant runs below were made serially (one mutant at a time, one core; nothing else ran at the same time). 289 mechanical source mutants of `motzkin.cpp` were generated (one change each, over the code after the namespace line: comparison and arithmetic operators, `&&` and `||`, increments, shifts and bit operators, integer constants plus or minus 1, the character codes kU, kF, kD swapped, and removal of single statements). 8 do not compile and were not run (`L42_56_x`, `L42_60_x`, `L138_30_x`, `L138_34_x`, `L154_74_x`, `L154_78_x`, `L167_24_x`, `L167_28_x`; type errors), so 281 were run against the whole final test file (limit 40 s each). The whole set was rerun from the start after the test and library edits of the second commit. Names are `L<line>_<column>_<new text>` (line numbers of the committed `motzkin.cpp`).
 
-- Killed by a failed assertion: 238. Stopped by an abnormal end (a sanitizer report or abort; the reason was not examined per mutant): 25. Total killed: 263.
-- Survived the first pass: 17. Each also survived alone (the same suite, limit 60 s). None timed out, so there is no step-limited class and no mutant that did not finish.
-- All 17 have an equivalence argument below. One of them is slower (`L20_37`, about 1 s more than the 4.8 s of the others).
-- Cost-only class (1 mutant, the result is always right, the call is slower; not argued as equivalent): in `motzkin_rank` the validity check moved after the table fill (every invalid mask fills the table first). Whole suite 10.7 s against 4.6 s. The suite asserts no time, so it passes; it is a cost question for review.
-- Final accounting: 263 killed + 17 passed with an equivalence argument + 1 cost-only = 281 run, plus 8 that do not compile (not run) = 289 candidates counting the hand-made mutant. The compile failures are `L42_56_x`, `L42_60_x`, `L138_30_x`, `L138_34_x`, `L153_63_x`, `L153_67_x`, `L166_24_x` and `L166_28_x`.
-- The mutants are named `L<line>_<column>_<new text>` (line numbers of the committed `motzkin.cpp`).
+Source, test and reference files as mutated and as committed (full md5): `core/motzkin/motzkin.cpp` f337dbae2f6aff5393fe2d83638c99d5, `tests/motzkin/motzkin_tests.cpp` aafa9331b23a0e1f0781c1065672012c, `tools/motzkin_ref.py` 65dc67301155b7221b34098673f0c395.
+
+Result classes (each mutant in exactly one): 235 killed by a failed assertion; 27 killed by an abnormal end, each diagnosed from its own run (below); 19 passed the whole suite, each with an equivalence argument below. No timeouts and no mutant that did not finish, so there is no step-limited class. 235 + 27 + 19 = 281.
+
+Mapped to categories (the maintainer's list; the mechanical mutants by the code line they change):
+
+| category | mutants | killed (assertion) | killed (abnormal end) | passed | do not compile |
+| --- | --- | --- | --- | --- | --- |
+| kMaxN bound (`n > kMaxN`, mechanical) | 4 | 4 | 0 | 0 | 0 |
+| null check | 4 | 4 | 0 | 0 | 0 |
+| 2n mask and the shift at n = 32 (`char_at`, first test of `valid_mask`) | 21 | 12 | 7 | 0 | 2 |
+| pair 0b11 test | 3 | 3 | 0 | 0 | 0 |
+| height tests (prefix at least 0, end height 0) | 18 | 17 | 1 | 0 | 0 |
+| table base | 5 | 5 | 0 | 0 | 0 |
+| recurrence terms (each of the three dropped, shifted or doubled) | 38 | 28 | 5 | 5 | 0 |
+| table bounds (array size, `hmax`, fill loops, `ways` guard) | 17 | 8 | 3 | 6 | 0 |
+| rank accumulation (U, F, D skipped, double counting) | 28 | 25 | 3 | 0 | 0 |
+| unrank choice order and subtraction | 34 | 32 | 2 | 0 | 0 |
+| RankTooLarge bound | 1 | 1 | 0 | 0 | 0 |
+| next: the raise and the NoNext decision | 58 | 50 | 1 | 5 | 2 |
+| next: mask clearing and the smallest completion | 53 | 41 | 5 | 3 | 4 |
+| encoding constants kU, kF, kD | 5 | 5 | 0 | 0 | 0 |
+
+The mechanical mutants have none for these categories, so hand-made mutants were added (52, all run against the final suite, all killed: 46 by a failed assertion and 6 by an abnormal end): kMaxN as 31 and as 33 and `n >= kMaxN`, in each of the four functions (12); check order (null after n in each function (4), mask check before the n check in rank and next (2), rank-too-large before the n check in unrank (1)); writes on failure (a write of 0 before the BadArgument return in each function (4), before BadMask in rank and next (2), before RankTooLarge (1), a write before NoNext (1)); result codes (BadArgument returned as BadMask and NullArgument as BadArgument in each function (8), BadMask as BadArgument in rank and next (2), NoNext as BadMask and as Ok (2), RankTooLarge as BadArgument (1)); RankTooLarge bound `>` for `>=` (1); the mask test of `rank` ignoring bit 63 (1); the first test of `valid_mask` as `n <= kMaxN` (a shift by 64 at n = 32) and as `n < 31` (2); a NoNext decision that never raises the first character (1); and 7 on the mask clearing step of `next` (the review finding): no clearing, clearing everything, a masked shift amount, keep threshold 62, keep threshold above 64, keep as sh + 3 and keep as sh. The 6 abnormal ends among the 52 are `kmax33_count`, `kmax33_rank`, `kmax33_unrank`, `kmax33_next`, `valid_shift_n32` and `clear_keep_lt` (shift or index reports from the sanitizer).
+
+Abnormal ends (27, each diagnosed by rerunning its own mutant and reading the first sanitizer report):
+- ASan stack-buffer-overflow (8): `L17_13_x`, `L17_16_0u` (array dimensions: table bounds), `L31_68_x`, `L32_34_x` (recurrence index), `L80_22_x`, `L80_26_x` (rank: `left`), `L105_22_x`, `L105_26_x` (unrank: `left`).
+- UBSan array index out of bounds (4): `L20_49_x` (`hmax`: table bounds), `L31_76_x`, `L33_15_0u`, `L33_41_2u` (recurrence).
+- UBSan shift exponent too large (15): `L42_79_x`, `L42_84_x`, `L42_72_3u`, `L42_82_0u`, `L42_82_2u` (the character shift in `char_at`), `L46_8_x`, `L46_16_x` (the 2n shift in `valid_mask`), `L48_21_x` (validity loop), `L79_21_x` (rank loop), `L136_21_x` (next loop), `L154_20_x`, `L154_23_65u` (mask clearing in next), `L156_27_x`, `L156_33_x`, `L167_50_2u` (smallest completion in next).
+No signal other than the sanitizer reports and no limit hit.
+
+Cost-only class (1 mutant, hand-made; the result is always right, the call is slower; not argued as equivalent): in `motzkin_rank` the validity check moved after the table fill (every invalid mask fills the table first). Whole suite 11.5 s against 5.9 s. The suite asserts no time, so it passes; it is a cost question for review.
+
+Each of the 19 survivors also survived alone (the same suite, limit 60 s).
 
 Survivors that are equivalent, with the argument:
 
-- `L17_25_x`, `L17_16_2u`, `L17_28_0u`, `L17_28_2u` (the array dimensions: second dimension 31, first dimension 34, second dimension 32 and 34 instead of 33): row index r is at most 32 (so 33 or more rows) and the column index is at most min(r, n - r) <= 16, so a width of 31 or more is enough and a larger array only adds unused cells. Only `kMaxN - 1` and `kMaxN + 0` shrink anything, and ASan finds no out-of-range access in the run.
+- `L17_25_x`, `L17_16_2u`, `L17_28_0u`, `L17_28_2u` (the array dimensions: second dimension 31, first dimension 34, second dimension 32 and 34 instead of 33): row index r is at most 32 (so 33 or more rows) and the column index is at most min(r, n - r) <= 16, so a width of 31 or more is enough and a larger array only adds unused cells. ASan finds no out-of-range access in the run.
 - `L20_34_x` (`r <= n - r` in `hmax`): the two branches give the same value at r = n - r.
-- `L20_37_x` (`r < n + r` in `hmax`; slower by about 1 s): for n above 0 it is always true, so `hmax` returns r. The table then also fills cells with h above n - r. Those cells are true counts W(r, h) (the recurrence does not depend on n) and no lookup asks for them, because the height after n - r characters is at most n - r. The guard in `ways` is still 0 for h above r, which is the real zero.
+- `L20_37_x` (`r < n + r` in `hmax`; slower by about 2 s alone, 7.9 s against 6.0 s): for n above 0 it is always true, so `hmax` returns r. The table then also fills cells with h above n - r. Those cells are true counts W(r, h) (the recurrence does not depend on n) and no lookup asks for them, because the height after n - r characters is at most n - r. The guard in `ways` is still 0 for h above r, which is the real zero.
 - `L31_27_x` (`&&` to `||` in the fill), `L31_21_x` (`r + 1`), `L31_14_0u` (`h + 0`), `L31_24_0u` (`r - 0`), `L31_34_0u` (`h + 0 <= hmax(n, r - 1)`): the cell W(r-1, h+1) is used when h + 1 <= r - 1 and h + 1 <= hmax(n, r - 1). The second condition implies the first (hmax is at most r - 1), so the first conjunct is redundant and any loosening of it or turning `&&` into `||` gives the second condition alone. For `h + 0 <= hmax(n, r - 1)`: it differs from `h + 1 <=` only at h = hmax(n, r - 1), and h is at most min(r, n - r), which is below hmax(n, r - 1) or equal to r - 1 (then the first conjunct h + 1 <= r - 1 fails); so the cell would be read only where it is not needed.
 - `L147_27_x` (`before < left` for raising U to F in `motzkin_next`), `L149_55_x` (`before - 1 < left`), `L149_37_0u` (`before >= 0`), `L149_52_0u` (`before - 0 <= left`): for a valid word, `before + 1 <= left` for a U (see Proofs), so the equal case that `<` would reject does not occur; for F, before <= left, so `before - 1 < left`; and when before is 0 the u32 value of `before - 1` wraps to a huge number that fails `<= left`, so `before >= 1` is redundant.
-- `L164_10_x` and `L164_10_x_2` (the `--h` after picking D in the completion loop removed, and turned into `++h`): at the first D of the completion h equals k, the number of characters still to place; with `--h` removed or turned into `++h` the height h stays at or above k, and the next test needs h + 1 <= k - 2 for U or h <= k - 2 for F, which fail, so every later character is D as before (the real code also picks D each time, since h = k at every step).
+- `L153_28_1u` (`keep = sh + 1`): the bit above the raised character's low bit then stays, and the raised character is only ever a U (00) or an F (01), whose high bit is 0, so the OR with the new character gives the same word.
+- `L154_23_63u` (`keep >= 63`): keep = sh + 2 is even, so 63 never occurs and the test is the same as `keep >= 64`.
+- `L165_10_x` and `L165_10_x_2` (the `--h` after picking D in the completion loop removed, and turned into `++h`): at the first D of the completion h equals k, the number of characters still to place; with `--h` removed or turned into `++h` the height h stays at or above k, and the next test needs h + 1 <= k - 2 for U or h <= k - 2 for F, which fail, so every later character is D as before.
 
 ## Not run
 
-Other builds than the local gcc 11.4 ASan + UBSan (no plain build, no `-O2`), MSVC, Clang, Windows, Android, any timing assertion, and a mutant run on shuffled case order. The mutants are mechanical, not hand-picked, except the one cost mutant. G8 uses 2000 base words per n and class (all words for n up to 9 are included many times), not every word. G9 and G6 are samples. The reference rank and unrank for n above 16 share the walk with the library (see Tests).
+Other builds than the local gcc 11.4 ASan + UBSan (no plain build, no `-O2`), CI results, MSVC, Clang, Windows, Android, any timing assertion, and a mutant run on shuffled case order. The mutants are mechanical, not hand-picked, except the one cost mutant. G8 uses 2000 base words per n and class (all words for n up to 9 are included many times), not every word. G6 is a sample (20000 seeded ranks per n); G9b is a sample. The reference rank and unrank for n above 16 share the walk with the library (see Tests).

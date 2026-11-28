@@ -206,12 +206,12 @@ def g6_ranks(n):
                 s.add(k)
         p *= 10
     out = sorted(s)
-    seeded = [sm(0x2000000 * n + i) % m for i in range(2000)]
+    seeded = [sm(0x2000000 * n + i) % m for i in range(20000)]
     return out, seeded
 
 
 def g6():
-    """n = 17..32: digest of (n, rank, mask) for boundary ranks then 2000 seeded ranks; digest of 40-step next walks from the first 100 seeded ranks."""
+    """n = 17..32: digest of (n, rank, mask) for boundary ranks then 20000 seeded ranks; digest of 40-step next walks from the first 100 seeded ranks."""
     h = FNV0
     hw = FNV0
     cnt = 0
@@ -229,6 +229,18 @@ def g6():
                 hw = fold(hw, umask(n, k + j))
                 cw += 1
     return h, cnt, hw, cw
+
+
+def g9():
+    """n = 32, the first and the last 100000 words as next chains: digest of the masks along each chain (ranks 0..99999, then M - 100000 .. M - 1)."""
+    m = WT[32][0]
+    out = []
+    for start in (0, m - 100000):
+        h = FNV0
+        for k in range(start, start + 100000):
+            h = fold(h, umask(32, k))
+        out.append(h)
+    return out
 
 
 CLASSES = ["flip", "pair", "high", "negp", "fh1", "fh2", "rand"]
@@ -300,6 +312,9 @@ def header_examples():
     ok &= umask(20, 10 ** 7) == 0x68141A22A and umask(32, 10 ** 13) == 0x41650044AA856686
     ok &= umask(32, 0) == 0xAAAAAAAA and umask(32, count_closed(32) - 1) == LOW and umask(0, 0) == 0
     ok &= rank([2] * 0) == 0 and rank([0] * 16 + [2] * 16) == 0 and rank([1] * 32) == count_closed(32) - 1
+    k32 = 9073807670315  # review finding: the last word that starts with U is U, D and thirty F; its next starts with F
+    ok &= unrank(32, k32) == [0, 2] + [1] * 30 and unrank(32, k32 + 1)[0] == 1 and unrank(32, k32 - 1)[0] == 0
+    ok &= rank([0, 2] + [1] * 30) == k32
     ok &= not valid(0b1000, 2) and not valid(0b0110, 2) and not valid(0b0100, 2) and not valid(0, 2) and not valid(3, 2) and not valid(0b10010, 2)
     ok &= not valid(0b1000, 2) and valid(0, 0)
     return bool(ok)
@@ -380,6 +395,8 @@ def emit():
     print("constexpr u64 kDigestG5 = 0x%016XULL;\nconstexpr u64 kTotalG5 = %du;\nconstexpr u64 kValidG5 = %du;" % (d5, t5, v5))
     print("constexpr u64 kDigestG6 = 0x%016XULL;\nconstexpr u64 kTotalG6 = %du;" % (d6, c6))
     print("constexpr u64 kDigestG7 = 0x%016XULL;\nconstexpr u64 kTotalG7 = %du;" % (dw, cw))
+    d9 = g9()
+    print("constexpr u64 kDigestG9First = 0x%016XULL;\nconstexpr u64 kDigestG9Last = 0x%016XULL;" % (d9[0], d9[1]))
     print("constexpr u64 kM[33] = {%s};" % ", ".join("%du" % count_closed(n) for n in range(33)))
     for k in CLASSES:
         print("constexpr u64 kDigest_%s = 0x%016XULL;" % (k, dig[k]))

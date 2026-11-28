@@ -150,7 +150,8 @@ MoResult motzkin_next(std::uint64_t mask, std::uint32_t n, std::uint64_t* out) {
       raised = kD;
     }
     if (raised != 3u) {
-      u64 m = ((mask >> (sh + 2u)) << (sh + 2u)) | (static_cast<u64>(raised) << sh);
+      const u32 keep = sh + 2u;  // the bits above the raised character stay; for the first character of an n = 32 word keep is 64 and nothing is kept (no shift by 64)
+      u64 m = (keep >= 64u ? 0u : ((mask >> keep) << keep)) | (static_cast<u64>(raised) << sh);
       u32 h = raised == kD ? before - 1u : before;
       for (u32 k = left; k > 0u; --k) {  // k characters still to place, the first of them goes to bit position 2 (k - 1)
         u32 pick;
