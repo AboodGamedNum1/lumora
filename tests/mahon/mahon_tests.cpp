@@ -2668,7 +2668,7 @@ static const NextCase kNextConstructed[] = {
 namespace {
 
 void expect_count(std::uint32_t n, std::uint32_t k, std::uint64_t want) {
-    std::uint64_t got = 0;
+    std::uint64_t got = 144115188075855872ull;  // nonzero preset: Ok must overwrite
     CHECK(mahon_count(n, k, &got) == MhResult::Ok);
     CHECK(got == want);
 }
@@ -2990,6 +2990,29 @@ TEST_CASE("mahon error checks and check order", "[mahon]") {
         std::uint8_t bad[] = {0, 1, 2};  // 0 inversions, k = 1 asked
         CHECK(mahon_rank(bad, 3, 1, &out) == MhResult::BadPerm);
         CHECK(mahon_next(bad, 3, 1) == MhResult::BadPerm);
+    }
+    {
+        // Duplicated values with a MATCHING inversion count: still BadPerm.
+        std::uint8_t bad[] = {1, 1, 0};  // 2 inversions, k = 2 asked
+        const std::uint8_t keep[] = {1, 1, 0};
+        CHECK(mahon_rank(bad, 3, 2, &out) == MhResult::BadPerm);
+        CHECK(mahon_next(bad, 3, 2) == MhResult::BadPerm);
+        CHECK(word_eq(bad, keep, 3));
+    }
+    {
+        std::uint8_t bad[] = {1, 0, 0};  // 2 inversions, k = 2 asked
+        CHECK(mahon_rank(bad, 3, 2, &out) == MhResult::BadPerm);
+        CHECK(mahon_next(bad, 3, 2) == MhResult::BadPerm);
+    }
+    {
+        std::uint8_t bad[] = {2, 2, 1, 0};  // 5 inversions, k = 5 asked
+        CHECK(mahon_rank(bad, 4, 5, &out) == MhResult::BadPerm);
+        CHECK(mahon_next(bad, 4, 5) == MhResult::BadPerm);
+    }
+    {
+        std::uint8_t bad[] = {0, 16, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};  // value 16 at n = 16
+        CHECK(mahon_rank(bad, 16, 1, &out) == MhResult::BadPerm);
+        CHECK(mahon_next(bad, 16, 1) == MhResult::BadPerm);
     }
     {
         std::uint8_t anchor = 0x77;  // n = 0 valid only for k = 0
