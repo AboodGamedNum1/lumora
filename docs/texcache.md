@@ -111,10 +111,14 @@ probe assertions under ASan and UBSan.
 The injector routes aligned allocations through _aligned_malloc/_aligned_free on MSVC and
 std::aligned_alloc/free otherwise, with matching nothrow and aligned delete forms; no
 header or CMake changes. Replacement-allocator behavior was verified on the actual target:
-operator new(0) returns a freeable non-null pointer, an over-aligned request honors its
-alignment, and an armed aligned allocation throws std::bad_alloc. The MSVC branch was not
-compiled locally; it is a portability construction on the documented MSVC allocation
-contract and no MSVC result is claimed.
+ordinary and aligned zero-size helper calls return freeable non-null pointers released
+with their matching helpers, an over-aligned helper request honors its alignment, a
+normal C++ over-aligned object new/delete and new[]/delete[] round trip exercises the
+aligned replacement operator pair with no manually invoked sized delete, and an armed
+aligned allocation throws std::bad_alloc (an unexpected returned pointer is freed with
+the matching form before the failed assertion, so a broken injector cannot leak). The
+MSVC branch was not compiled locally; it is a portability construction on the documented
+MSVC allocation contract and no MSVC result is claimed.
 
 Scenario grouping: one scenario is one distinct call on one distinct pre-state. 21
 scenarios, actual measured allocation counts (each asserted in the test):
@@ -151,7 +155,7 @@ paths perform no allocation by construction; the sweep confirmed both.
 ## Mutation testing
 
 Both sets ran the whole suite serially per mutant against the final tests above (10 cases,
-12,716 assertions), built at -O1 with ASan and UBSan; 60 s wall-clock limit per mutant.
+12,722 assertions), built at -O1 with ASan and UBSan; 60 s wall-clock limit per mutant.
 
 Mechanical set (operator, constant, status-code and statement-removal mutations of
 texcache.cpp): 228 mutants = 39 do not compile + 16 crash (ASan or UBSan diagnostics) +
@@ -193,17 +197,17 @@ No survivor indicates an unchecked extent.
 
 ## Suite and timing
 
-10 test cases, 12,716 assertions, all passed. Measured on the sanitizer build (g++ 11.4,
--O1, ASan and UBSan, serial): total 4.27 s, worst case 1.33 s (limits: 10 s total, 5 s per
-case). Per-case times: E1 budget 0: 0.56 s; E1 budget 2: 1.19 s; E1 budget 4: 1.33 s;
-traces (per seed): 0.20 to 0.23 s; allocation failure safety: 0.78 s; header examples and
-precedence: 0.52 s; admission policy: 0.03 s; budget/pins/erase/clear/extremes: 0.03 s.
-A Release (-O2) ASan and UBSan configuration of the same suite measured 3.80 s total.
+10 test cases, 12,722 assertions, all passed. Measured on the sanitizer build (g++ 11.4,
+-O1, ASan and UBSan, serial): total 2.06 s, worst case 0.66 s (limits: 10 s total, 5 s per
+case). Per-case times: E1 budget 0: 0.25 s; E1 budget 2: 0.53 s; E1 budget 4: 0.66 s;
+traces (per seed): 0.09 to 0.10 s; allocation failure safety: 0.32 s; header examples and
+precedence: 0.24 s; admission policy: 0.01 s; budget/pins/erase/clear/extremes: 0.01 s.
+A Release (-O2) ASan and UBSan configuration of the same suite measured 1.81 s total.
 
 Frozen files (md5):
 
 - core/texcache/texcache.cpp 38999303e28af4c02b6e316f227ebd6e
-- tests/texcache/texcache_tests.cpp 40a9a596869b86b81d34ff3e95fd1ff8
+- tests/texcache/texcache_tests.cpp 7c0bee4629951be65ddd68d24fdfaaa5
 - tools/texcache_ref.py 57d529d470acac5934530d67a655e059
 
 ## Not run

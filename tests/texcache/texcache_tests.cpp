@@ -749,22 +749,49 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
   }
   g_fail_at = -1;
 
-  // Replacement-allocator behavior on the actual target: zero-size allocation returns a
-  // freeable non-null pointer; an over-aligned request honors its alignment; an armed
-  // failure on the aligned path throws std::bad_alloc.
+  // Replacement-allocator behavior on the actual target. Ordinary and aligned helpers:
+  // zero-size requests return freeable non-null pointers and over-aligned requests honor
+  // their alignment, each released with its matching helper. A normal C++ over-aligned
+  // object new/delete and new[]/delete[] round trip exercises the aligned replacement
+  // operator pair. An armed failure on the aligned path throws std::bad_alloc.
   {
-    void* pz = ::operator new(0);
+    void* pz = xalloc(0);
     CHECK(pz != nullptr);
-    ::operator delete(pz, static_cast<std::size_t>(0));
-    void* pa = ::operator new(128, std::align_val_t(64));
+    std::free(pz);
+    void* pa0 = xalloc_al(0, std::align_val_t(64));
+    CHECK(pa0 != nullptr);
+    xfree_al(pa0);
+    void* pa = xalloc_al(128, std::align_val_t(64));
+    CHECK(pa != nullptr);
     CHECK(reinterpret_cast<std::uintptr_t>(pa) % 64u == 0u);
-    ::operator delete(pa, static_cast<std::size_t>(128), std::align_val_t(64));
+    xfree_al(pa);
+    struct alignas(64) OverAligned {
+      std::uint64_t words[8];
+    };
+    OverAligned* po = new OverAligned();
+    CHECK(reinterpret_cast<std::uintptr_t>(po) % 64u == 0u);
+    for (std::size_t i = 0; i < 8; ++i) {
+      po->words[i] = i * 3u;
+    }
+    std::size_t rt_bad = 0;
+    for (std::size_t i = 0; i < 8; ++i) {
+      rt_bad += (po->words[i] == i * 3u) ? 0u : 1u;
+    }
+    CHECK(rt_bad == 0u);
+    delete po;
+    OverAligned* parr = new OverAligned[2];
+    CHECK(reinterpret_cast<std::uintptr_t>(parr) % 64u == 0u);
+    parr[1].words[7] = 42u;
+    CHECK(parr[1].words[7] == 42u);
+    delete[] parr;
     g_alloc_count = 0;
     g_fail_at = 1;
     bool threw_al = false;
     try {
       void* pf = ::operator new(64, std::align_val_t(32));
-      (void)pf;
+      // Broken injector returned a pointer: free it with the matching form before the
+      // failed CHECK below, so the test cannot leak.
+      ::operator delete(pf, std::align_val_t(32));
     } catch (const std::bad_alloc&) {
       threw_al = true;
     }
