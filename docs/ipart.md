@@ -43,14 +43,14 @@ Counts are exact and come from the code.
 
 Harness: single-site mechanical edits of the code part of `ipart.cpp` (operators, constants, result codes, statement removal), 340 mutants, and 38 handwritten mutants (the recurrence, the bases, the feasibility guards, the cap min(previous, m), the ceil refill, the scan direction, the + 1 change, the table bound, the check order, the parts checks, writes on failure). Whole suite per mutant, serial, one core, declaration order. Loops carry a trip counter.
 
-- Mechanical: 42 do not compile, 20 crash under the sanitizers, 5 abort on a trip limit, 243 killed by a failed check, 1 step-limited, 29 survived.
-- Handwritten: 1 crashed (the table bound 33 -> 32 trips AddressSanitizer), 30 killed, 0 step-limited, 7 survived.
+- Mechanical: 42 do not compile, 20 crash under the sanitizers, 5 abort on the harness loop counter (3,000,000 iterations of one loop; an instrumentation abort, not a proof of non-termination), 243 killed by a failed check, 1 timeout, 29 survived.
+- Handwritten: 1 crashed (the table bound 33 -> 32 trips AddressSanitizer), 29 killed, 8 survived.
 
-The step-limited mutant (non-termination not proven at the 60 s limit) widens the fill bound from min(n, kk * mm) to kk * mm when kk + mm <= n. Rerun solo at a 115 s limit it passed the whole suite. It is equivalent but slower: the extra cells it writes are overwritten before any read or never read, and every cell the algorithms read holds the same value (fill order argument; the indices stay inside the array). It is counted here as equivalent-slow, not as a survivor class of its own.
+The timeout mutant (a 60 s wall-clock timeout in the timeout class, not a kill) widens the fill bound from min(n, kk * mm) to kk * mm when kk + mm <= n. Rerun solo at a 115 s limit it passed the whole suite. It is equivalent but slower: the extra cells it writes are overwritten before any read or never read, and every cell the algorithms read holds the same value (fill order argument; the indices stay inside the array).
 
-The handwritten set found one real test gap: no case combined a null pointer with a bad argument, so a check-order mutant in count survived. The F extent now checks that a null pointer wins over BadArgument in all four functions, the full suite was rerun after that test edit (all passed), and every survivor was rerun solo on the new suite: the check-order mutant is killed, the rest survived again.
+The handwritten set found one real test gap: no case combined a null pointer with a bad argument, so a check-order mutant in count survived. The F extent now checks that a null pointer wins over BadArgument in all four functions, the full suite was rerun after that test edit (all passed), and the 9 mutants that had survived so far were rerun solo on the new suite: the check-order mutant is killed, the other 8 survived again. The whole handwritten set was then rerun, whole suite serial per mutant, on the final test file with identical outcomes (29 killed, 1 crashed, 8 survived), so every handwritten mutant ran on the final tests. The whole mechanical set ran after the test edit, so every mechanical mutant also ran on the final tests.
 
-All 36 survivors were rerun solo on the whole suite and survived again, deterministically. Each survivor is in exactly one class: 35 equivalent, 1 cost, 0 unchecked-extent. No survivor differs from the library only outside the checked sets, so there is no unchecked-extent survivor and no witness array.
+All 37 survivors were rerun solo on the whole suite and survived again, deterministically. Each survivor is in exactly one class: 36 equivalent, 1 cost, 0 unchecked-extent. No survivor differs from the library only outside the checked sets, so there is no unchecked-extent survivor and no witness array.
 
 Equivalence arguments:
 
