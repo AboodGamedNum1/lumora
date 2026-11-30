@@ -38,6 +38,9 @@ M3, Scene format and packer (M0, M1 and M2 are done). Exit criteria: see `docs/m
 ## Where CI logs and artifacts live
 https://github.com/Captain3BoOd/lumora/actions
 
+## Resource rule
+Since 2026-12-01 the whole project may use libm, floating point, heap allocation and tables (Windows and Android targets). See `docs/coding-standards.md`.
+
 ## Evidence labels in use
 CI-verified, WARP software evidence, owner-hardware-verified. Never claim hardware evidence that has not been run on the owner's device.
 

@@ -18,6 +18,7 @@ Full decision log D1-D31 is in `LUMORA_MASTER.md`.
 - Performance: 60 fps baseline, 90 and 120 fps where the display allows; per-scene quality and frame cap for the end user.
 - Interface languages: Arabic and English with full RTL support.
 - Open source under Apache-2.0. Repository and CI exist from M0.
+- Resource rule (2026-12-01, owner decision, whole project): the runtime targets are Windows and Android, so libm, floating point, heap allocation, containers and static tables are allowed. The earlier "pure integer, no libm, no heap" rule is lifted; header result contracts, input validation, CI and review stay. See `docs/coding-standards.md`.
 - Evidence honesty: CI-verified, WARP software evidence and owner-hardware-verified are different labels. Nothing is claimed verified on real Windows, Android or GNOME hardware without a real test.
 
 ## 3. Milestone status
@@ -339,3 +340,4 @@ Top risks are in `docs/risks.md`: scope for one executor, Arabic RTL in Dear ImG
 - 2026-11-25: M2 exit criteria met and tagged m2-done. Service runs end to end on the API 29, 34 and 36 emulators in CI (software evidence). Caveats: pause when hidden is logic-tested only; fps overlay is a log line in the RHI path; real display, lock screen and phone GPU are untested (gates G1 and G3).
 - 2026-11-25: M2 boundary re-estimate: no change to the 85-144 week range yet. M0 to M2 were completed far faster in elapsed time than the one-developer weeks in the table, but that does not carry over to the later milestones, which depend on real-device gates and owner availability. The next re-estimate stays at the M4 boundary. Scope cuts remain the owner's call.
 - 2026-11-25: M3 started: dependency-free JSON model and manifest.json parsing with version policy (docs/format.md section 8.7). Package entry policy and JSON limits modules are with a contributor.
+- 2026-12-01: Owner lifted the "pure integer, no libm, no external libraries, no heap" rule for the whole project (Windows and Android targets only). Standards doc and key decisions updated. Merged modules are not rewritten; open scopes may use libm, floats, heap and tables.
