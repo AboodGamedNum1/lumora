@@ -279,6 +279,8 @@ M1 carry-over (not exit criteria as written, still to do; SPIR-V to GLSL ES thro
 | Power policy (core/lifecycle/power_policy: render-scale percent, quality preset and scaled sizes from battery saver and notch) | merged a3d7b8a (contributor module, CI-verified unit tests, independent Python reference, mutation check); not yet wired to the render loop; software evidence only |
 | glTF binary loader (core/glb, M4 asset groundwork, written by the agent) | merged (98e2aaf), CI-verified on Linux and Windows (13 of 13 checks); container, JSON, buffer views, accessors, triangle meshes, limits, fuzz target with corpus, golden digest from an independent Python reference; software evidence only |
 
+| Texture-residency policy (core/texcache: byte-budgeted LRU admission, pinning, transactional eviction and budget changes; CPU metadata for the wallpaper renderer) | interface and stubs on main; contributor implementation pending; not CI-verified; renderer wiring remains separate |
+
 ## 6b. MW: Windows desktop runtime (planned)
 
 Added at the owner's request, as its own milestone beside the Android runtime (M2) and the Linux runtime (ML). Full text is in `docs/milestones.md`. It does not change the M2 order.
