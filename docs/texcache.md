@@ -97,13 +97,24 @@ an independent sum.
 The test binary replaces every global new/delete variant (plain, array, nothrow, sized and
 aligned forms) with a counting allocator that can be armed to throw std::bad_alloc at
 allocation N. The injector is armed strictly around the single call under test on a fresh
-identically built pre-state and disarmed before any observation or assertion. Each scenario
-sweeps N = 1, 2, ... until the call completes; every throw must be std::bad_alloc and must
-leave budget, resident bytes, ordered entries and pin flags byte-identical to the pre-state;
-the first completing attempt must match the uninjected oracle run exactly (status, evicted
-list and full state). Harness compatibility was verified before the sweep: a Catch2 test
+identically built pre-state, stays armed through result construction and return, and is
+disarmed before any observation or assertion. Each scenario sweeps N = 1, 2, ... until the
+call completes; every throw must be std::bad_alloc and must leave budget, resident bytes,
+ordered entries and pin flags byte-identical to the pre-state. For calls returning Result,
+the harness captures the returned status and ordered evicted IDs and, after disarming,
+compares them plus the full state against the expected return recorded from an uninjected
+run of the same call on the same pre-state; the constructor and clear scenarios are
+verified state-only. Harness compatibility was verified before the sweep: a Catch2 test
 binary linked against the pinned project's Catch2 with the replacement active passed all 20
 probe assertions under ASan and UBSan.
+
+The injector routes aligned allocations through _aligned_malloc/_aligned_free on MSVC and
+std::aligned_alloc/free otherwise, with matching nothrow and aligned delete forms; no
+header or CMake changes. Replacement-allocator behavior was verified on the actual target:
+operator new(0) returns a freeable non-null pointer, an over-aligned request honors its
+alignment, and an armed aligned allocation throws std::bad_alloc. The MSVC branch was not
+compiled locally; it is a portability construction on the documented MSVC allocation
+contract and no MSVC result is claimed.
 
 Scenario grouping: one scenario is one distinct call on one distinct pre-state. 21
 scenarios, actual measured allocation counts (each asserted in the test):
@@ -140,7 +151,7 @@ paths perform no allocation by construction; the sweep confirmed both.
 ## Mutation testing
 
 Both sets ran the whole suite serially per mutant against the final tests above (10 cases,
-12,647 assertions), built at -O1 with ASan and UBSan; 60 s wall-clock limit per mutant.
+12,716 assertions), built at -O1 with ASan and UBSan; 60 s wall-clock limit per mutant.
 
 Mechanical set (operator, constant, status-code and statement-removal mutations of
 texcache.cpp): 228 mutants = 39 do not compile + 16 crash (ASan or UBSan diagnostics) +
@@ -156,7 +167,8 @@ after set_budget, pin toggling. Result: 20 killed + 3 survived. 0 crashes, 0 tim
 cost mutants.
 
 All 12 survivors (9 mechanical + 3 hand) were rerun solo on the final suite and survived
-again. All 12 are equivalent, with written arguments:
+again. 10 are equivalent and 2 carry a labelled memory-cost effect, with written
+arguments:
 
 - L55, L56, L57 (`e.id += id`, `e.bytes += bytes`, `e.pinned += ...`): the local Entry is
   value-initialized by the header's default member initializers (id 0, bytes 0, pinned
@@ -166,8 +178,10 @@ again. All 12 are equivalent, with written arguments:
 - L40 and L85 (`i < entries_.size()` to `<=`): the second condition `evicted.size() <
   n_evict` becomes false at the latest when the last reclaimable entry is collected, which
   happens at index size - 1 or earlier, so the widened bound is never reached.
-- L47 and L91 (`- n_evict` to `+ n_evict` in `next.reserve`): reserve affects capacity
-  only; the same single allocation happens and the contents are identical.
+- L47 and L91 (`- n_evict` to `+ n_evict` in `next.reserve`): all returned values and
+  observable behavior are preserved, but the mutant reserves excess capacity, so the
+  effect is a memory cost, not unqualified equivalence. These two are labelled
+  memory-cost survivors.
 - L106 (`i + 1 <` to `<=` in touch): when the entry is already last, `std::rotate` with an
   empty suffix is a no-op, so the call is equivalent.
 - hm_prec_size_large (BadSize and TooLarge swapped): bytes == 0 can never exceed any u64
@@ -179,17 +193,17 @@ No survivor indicates an unchecked extent.
 
 ## Suite and timing
 
-10 test cases, 12,647 assertions, all passed. Measured on the sanitizer build (g++ 11.4,
--O1, ASan and UBSan, serial): total 2.10 s, worst case 0.61 s (limits: 10 s total, 5 s per
-case). Per-case times: E1 budget 0: 0.23 s; E1 budget 2: 0.48 s; E1 budget 4: 0.61 s;
-traces (per seed): 0.07 s; allocation failure safety: 0.20 s; header examples and
-precedence: 0.22 s; admission policy, budget/pins/erase/clear/extremes: below 0.01 s each.
-A Release (-O2) ASan and UBSan configuration of the same suite measured 1.86 s total.
+10 test cases, 12,716 assertions, all passed. Measured on the sanitizer build (g++ 11.4,
+-O1, ASan and UBSan, serial): total 4.27 s, worst case 1.33 s (limits: 10 s total, 5 s per
+case). Per-case times: E1 budget 0: 0.56 s; E1 budget 2: 1.19 s; E1 budget 4: 1.33 s;
+traces (per seed): 0.20 to 0.23 s; allocation failure safety: 0.78 s; header examples and
+precedence: 0.52 s; admission policy: 0.03 s; budget/pins/erase/clear/extremes: 0.03 s.
+A Release (-O2) ASan and UBSan configuration of the same suite measured 3.80 s total.
 
 Frozen files (md5):
 
 - core/texcache/texcache.cpp 38999303e28af4c02b6e316f227ebd6e
-- tests/texcache/texcache_tests.cpp 0021397fd2625bd7a588672abb050eb3
+- tests/texcache/texcache_tests.cpp 40a9a596869b86b81d34ff3e95fd1ff8
 - tools/texcache_ref.py 57d529d470acac5934530d67a655e059
 
 ## Not run

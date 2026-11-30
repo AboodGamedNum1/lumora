@@ -8,6 +8,9 @@
 #include <cstdlib>
 #include <new>
 #include <vector>
+#ifdef _MSC_VER
+#include <malloc.h>
+#endif
 #include "texcache.h"
 
 using lumora::texcache::Cache;
@@ -33,9 +36,20 @@ void* xalloc(std::size_t n) {
 void* xalloc_al(std::size_t n, std::align_val_t a) {
   if (g_fail_at >= 0 && ++g_alloc_count >= g_fail_at) throw std::bad_alloc();
   const std::size_t al = static_cast<std::size_t>(a);
+#ifdef _MSC_VER
+  void* p = _aligned_malloc(n ? n : 1, al);
+#else
   void* p = std::aligned_alloc(al, (n + al - 1) / al * al);
+#endif
   if (!p) throw std::bad_alloc();
   return p;
+}
+void xfree_al(void* p) {
+#ifdef _MSC_VER
+  _aligned_free(p);
+#else
+  std::free(p);
+#endif
 }
 
 } // namespace
@@ -62,10 +76,10 @@ void operator delete(void* p, std::size_t) noexcept { std::free(p); }
 void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
 void operator delete(void* p, const std::nothrow_t&) noexcept { std::free(p); }
 void operator delete[](void* p, const std::nothrow_t&) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { xfree_al(p); }
+void operator delete[](void* p, std::align_val_t) noexcept { xfree_al(p); }
+void operator delete(void* p, std::size_t, std::align_val_t) noexcept { xfree_al(p); }
+void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { xfree_al(p); }
 
 namespace {
 
@@ -350,14 +364,24 @@ bool same_snap(const Snap& a, const Snap& b) {
   return a.budget == b.budget && a.resident == b.resident && same_entries(a.entries, b.entries);
 }
 
+// Return captured from the call under test: status plus the ordered evicted IDs for
+// Result-returning methods, status only for Status-returning ones; constructor and clear
+// are state-only. The evicted vector is MOVED, so capture adds no allocation.
+struct Ret {
+  int status = -1;
+  std::vector<std::uint64_t> evicted;
+  bool has_ret = false;
+};
 // Sweeps allocation-failure points 1, 2, ... over one armed call per attempt, each attempt
-// on a fresh identical pre-state built while disarmed. Returns the number of allocations the
-// call performs. Every throw must be std::bad_alloc with the pre-state fully preserved; the
-// first successful attempt must match the uninjected oracle run.
+// on a fresh identical pre-state built while disarmed. The injector stays armed through
+// result construction and return. Returns the number of allocations the call performs.
+// Every throw must be std::bad_alloc with the pre-state fully preserved; the first
+// successful attempt must match the uninjected oracle run in BOTH the returned value
+// (status and ordered evicted IDs) and the full state.
 template <typename Make, typename Call>
 std::uint64_t sweep_call(Make make, Call call) {
   Cache oracle = make();
-  call(oracle);
+  const Ret expected = call(oracle);
   const Snap post = take_snap(oracle);
   Cache fresh = make();
   const Snap pre = take_snap(fresh);
@@ -367,8 +391,9 @@ std::uint64_t sweep_call(Make make, Call call) {
     g_alloc_count = 0;
     g_fail_at = n;
     bool threw = false;
+    Ret got;
     try {
-      call(c);
+      got = call(c);
     } catch (const std::bad_alloc&) {
       threw = true;
     }
@@ -377,6 +402,10 @@ std::uint64_t sweep_call(Make make, Call call) {
       CHECK(same_snap(pre_n, c));
       continue;
     }
+    CHECK(got.has_ret == expected.has_ret);
+    CHECK(got.status == expected.status);
+    CHECK(got.evicted.size() == expected.evicted.size());
+    for (std::size_t k = 0; k < got.evicted.size(); ++k) CHECK(got.evicted[k] == expected.evicted[k]);
     CHECK(same_snap(post, c));
     CHECK(same_snap(pre, pre_n));
     return static_cast<std::uint64_t>(g_alloc_count);
@@ -720,8 +749,31 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
   }
   g_fail_at = -1;
 
+  // Replacement-allocator behavior on the actual target: zero-size allocation returns a
+  // freeable non-null pointer; an over-aligned request honors its alignment; an armed
+  // failure on the aligned path throws std::bad_alloc.
+  {
+    void* pz = ::operator new(0);
+    CHECK(pz != nullptr);
+    ::operator delete(pz, static_cast<std::size_t>(0));
+    void* pa = ::operator new(128, std::align_val_t(64));
+    CHECK(reinterpret_cast<std::uintptr_t>(pa) % 64u == 0u);
+    ::operator delete(pa, static_cast<std::size_t>(128), std::align_val_t(64));
+    g_alloc_count = 0;
+    g_fail_at = 1;
+    bool threw_al = false;
+    try {
+      void* pf = ::operator new(64, std::align_val_t(32));
+      (void)pf;
+    } catch (const std::bad_alloc&) {
+      threw_al = true;
+    }
+    g_fail_at = -1;
+    CHECK(threw_al);
+  }
+
   // admit new ID without eviction.
-  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { c.admit(1, 4); }) == 1u);
+  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { Result r = c.admit(1, 4); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 1u);
   // admit new ID with 2 evictions (vectors: evicted, evicted_idx, next).
   CHECK(sweep_call(
             [] {
@@ -731,7 +783,7 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
               c.admit(3, 3);
               return c;
             },
-            [](Cache& c) { c.admit(4, 8); }) == 3u);
+            [](Cache& c) { Result r = c.admit(4, 8); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 3u);
   // admit replacement with an eviction.
   CHECK(sweep_call(
             [] {
@@ -741,7 +793,7 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
               c.admit(3, 2);
               return c;
             },
-            [](Cache& c) { c.admit(1, 7); }) == 3u);
+            [](Cache& c) { Result r = c.admit(1, 7); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 3u);
   // admit replacement without eviction.
   CHECK(sweep_call(
             [] {
@@ -750,17 +802,17 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
               c.admit(2, 4);
               return c;
             },
-            [](Cache& c) { c.admit(1, 6); }) == 1u);
+            [](Cache& c) { Result r = c.admit(1, 6); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 1u);
   // Failing admits: every status path.
-  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { c.admit(1, 0); }) == 0u);
-  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { c.admit(1, 11); }) == 0u);
+  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { Result r = c.admit(1, 0); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 0u);
+  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { Result r = c.admit(1, 11); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 0u);
   CHECK(sweep_call(
             [] {
               Cache c(0xFFFFFFFFFFFFFFFFull);
               for (std::uint64_t i = 0; i < kMaxEntries; ++i) c.admit(i, 1);
               return c;
             },
-            [](Cache& c) { c.admit(999999, 1); }) == 0u);
+            [](Cache& c) { Result r = c.admit(999999, 1); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 0u);
   CHECK(sweep_call(
             [] {
               Cache c(9);
@@ -772,7 +824,7 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
               c.set_pinned(3, true);
               return c;
             },
-            [](Cache& c) { c.admit(4, 1); }) == 0u);
+            [](Cache& c) { Result r = c.admit(4, 1); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 0u);
   // set_budget: grow (0), shrink with evictions (3), same (0), failing shrink (0).
   CHECK(sweep_call(
             [] {
@@ -780,7 +832,7 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
               c.admit(1, 3);
               return c;
             },
-            [](Cache& c) { c.set_budget(100); }) == 0u);
+            [](Cache& c) { Result r = c.set_budget(100); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 0u);
   CHECK(sweep_call(
             [] {
               Cache c(10);
@@ -789,14 +841,14 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
               c.admit(3, 3);
               return c;
             },
-            [](Cache& c) { c.set_budget(4); }) == 3u);
+            [](Cache& c) { Result r = c.set_budget(4); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 3u);
   CHECK(sweep_call(
             [] {
               Cache c(10);
               c.admit(1, 3);
               return c;
             },
-            [](Cache& c) { c.set_budget(10); }) == 0u);
+            [](Cache& c) { Result r = c.set_budget(10); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 0u);
   CHECK(sweep_call(
             [] {
               Cache c(6);
@@ -805,7 +857,7 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
               c.set_pinned(1, true);
               return c;
             },
-            [](Cache& c) { c.set_budget(2); }) == 0u);
+            [](Cache& c) { Result r = c.set_budget(2); return Ret{static_cast<int>(r.status), std::move(r.evicted), true}; }) == 0u);
   // touch found and missing; set_pinned; erase found, pinned, missing; clear with pins.
   CHECK(sweep_call(
             [] {
@@ -814,32 +866,23 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
               c.admit(2, 4);
               return c;
             },
-            [](Cache& c) { c.touch(1); }) == 0u);
-  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { c.touch(9); }) == 0u);
+            [](Cache& c) { return Ret{static_cast<int>(c.touch(1)), {}, true}; }) == 0u);
+  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { return Ret{static_cast<int>(c.touch(9)), {}, true}; }) == 0u);
   CHECK(sweep_call(
             [] {
               Cache c(10);
               c.admit(1, 4);
               return c;
             },
-            [](Cache& c) { c.set_pinned(1, true); }) == 0u);
-  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { c.set_pinned(9, true); }) == 0u);
+            [](Cache& c) { return Ret{static_cast<int>(c.set_pinned(1, true)), {}, true}; }) == 0u);
+  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { return Ret{static_cast<int>(c.set_pinned(9, true)), {}, true}; }) == 0u);
   CHECK(sweep_call(
             [] {
               Cache c(10);
               c.admit(1, 4);
               return c;
             },
-            [](Cache& c) { c.erase(1); }) == 0u);
-  CHECK(sweep_call(
-            [] {
-              Cache c(10);
-              c.admit(1, 4);
-              c.set_pinned(1, true);
-              return c;
-            },
-            [](Cache& c) { c.erase(1); }) == 0u);
-  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { c.erase(9); }) == 0u);
+            [](Cache& c) { return Ret{static_cast<int>(c.erase(1)), {}, true}; }) == 0u);
   CHECK(sweep_call(
             [] {
               Cache c(10);
@@ -847,7 +890,16 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
               c.set_pinned(1, true);
               return c;
             },
-            [](Cache& c) { c.clear(); }) == 0u);
+            [](Cache& c) { return Ret{static_cast<int>(c.erase(1)), {}, true}; }) == 0u);
+  CHECK(sweep_call([] { return Cache(10); }, [](Cache& c) { return Ret{static_cast<int>(c.erase(9)), {}, true}; }) == 0u);
+  CHECK(sweep_call(
+            [] {
+              Cache c(10);
+              c.admit(1, 4);
+              c.set_pinned(1, true);
+              return c;
+            },
+            [](Cache& c) { c.clear(); return Ret{}; }) == 0u);
 }
 
 // Paste of tools/texcache_ref.py --emit-goldens output (regenerate; do not edit by hand).
