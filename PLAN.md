@@ -279,7 +279,7 @@ M1 carry-over (not exit criteria as written, still to do; SPIR-V to GLSL ES thro
 | Power policy (core/lifecycle/power_policy: render-scale percent, quality preset and scaled sizes from battery saver and notch) | merged a3d7b8a (contributor module, CI-verified unit tests, independent Python reference, mutation check); not yet wired to the render loop; software evidence only |
 | glTF binary loader (core/glb, M4 asset groundwork, written by the agent) | merged (98e2aaf), CI-verified on Linux and Windows (13 of 13 checks); container, JSON, buffer views, accessors, triangle meshes, limits, fuzz target with corpus, golden digest from an independent Python reference; software evidence only |
 
-| Texture-residency policy (core/texcache: byte-budgeted LRU admission, pinning, transactional eviction and budget changes; CPU metadata for the wallpaper renderer) | interface and stubs on main; contributor implementation pending; not CI-verified; renderer wiring remains separate |
+| Texture-residency policy (core/texcache: byte-budgeted LRU admission, pinning, transactional eviction and budget changes; CPU metadata for the wallpaper renderer) | merged 15860ba (contributor module, PR #183, 13 of 13 checks on the exact head); 12,722 assertions over 10 cases, exhaustive short-sequence and seeded-trace extents against goldens from an independent Python reference, 21-scenario allocation-failure sweep with strong-guarantee rollback checks, 251 mutations (228 mechanical, 23 handwritten) with 12 survivors: 10 argued equivalent and 2 value-preserving memory-cost variants; CPU residency metadata only, no GPU claims, renderer wiring remains separate; software evidence only |
 
 ## 6b. MW: Windows desktop runtime (planned)
 
