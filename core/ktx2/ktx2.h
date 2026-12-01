@@ -1,0 +1,147 @@
+// KTX 2.0 container reader for untrusted bytes. Pure CPU: no file system, no GPU, no decompression, no transcoding.
+// It validates the container (identifier, header, index, level index, KHR data format descriptor, key/value data and
+// supercompression global data) and exposes the metadata plus the raw bytes of every mip level as views into the
+// caller's buffer. Supercompressed payloads stay opaque: inflating them (Zstandard, ZLIB) and transcoding Basis
+// Universal data belong to later modules that consume these views.
+// Supported subset, and anything outside it returns Unsupported rather than a guess: supercompression schemes 0 (none),
+// 1 (BasisLZ), 2 (Zstandard) and 3 (ZLIB), all read as opaque payloads; the first descriptor block of the data format
+// descriptor, which must be the KHR basic descriptor (vendor id 0, descriptor type 0); no Vulkan format table, so
+// vkFormat is recorded as it stands and never cross-checked against the descriptor, and typeSize is recorded as it
+// stands. Every offset and length is checked in 64-bit arithmetic against the buffer before use. Evidence label:
+// software (CPU) only.
+#pragma once
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <vector>
+
+namespace lumora::ktx2 {
+
+constexpr std::size_t kIdentifierSize = 12;
+constexpr std::size_t kHeaderSize = 80;  // identifier, then 9 uint32 fields, the index and the global data pair
+constexpr std::size_t kLevelIndexEntrySize = 24;
+constexpr std::uint32_t kMaxScheme = 3;  // ZLIB; reserved and vendor schemes are outside the subset
+
+struct Limits {
+  std::uint64_t max_file_bytes = 64ull << 20;
+  std::uint32_t max_levels = 32;
+  std::uint32_t max_layers = 4096;
+  std::uint64_t max_dfd_bytes = 64ull << 10;
+  std::uint64_t max_kvd_bytes = 1ull << 20;
+  std::uint32_t max_kvd_entries = 64;
+  std::uint32_t max_key_bytes = 128;
+};
+
+enum class Status : std::uint8_t {
+  Ok,
+  TooSmall,       // fewer bytes than the identifier, the header and the level index need
+  BadMagic,       // the 12 identifier bytes are not the KTX 2.0 identifier
+  BadHeader,      // a header field is outside the specification: zero width, face count other than 1 or 6, a cubemap
+                  // with unequal sides or with a depth, or a level count above the mip pyramid
+  BadIndex,       // a section offset or length is misaligned, outside the buffer, or overlaps another section
+  BadLevelIndex,  // a level range is misaligned, outside the buffer, out of order, empty, or inconsistent with the scheme
+  BadDfd,         // the descriptor is truncated, is not the KHR basic descriptor, or gives no bytes per block
+  BadKvd,         // key/value data is truncated or a key is not terminated inside its entry
+  LimitExceeded,  // a Limits value is exceeded
+  Unsupported     // a valid container outside the subset: a reserved or vendor scheme, or global data for a scheme
+                  // that has none
+};
+// Short fixed text, lower-case words: "ok", "too small", "bad magic", "bad header", "bad index", "bad level index",
+// "bad dfd", "bad kvd", "limit exceeded", "unsupported". Never contains input bytes.
+const char* status_text(Status s);
+
+// Supercompression scheme ids from the specification. Payloads stay opaque whatever the scheme is.
+enum class Scheme : std::uint32_t { None = 0, BasisLz = 1, Zstandard = 2, Zlib = 3 };
+
+struct Level {
+  std::uint32_t width = 0;                // texels, at least 1
+  std::uint32_t height = 1;
+  std::uint32_t depth = 1;
+  std::uint64_t offset = 0;               // from the start of the file
+  std::uint64_t length = 0;               // bytes in the file, at least 1
+  std::uint64_t uncompressed_length = 0;  // after inflation; 0 for BasisLZ, equal to length without supercompression
+};
+
+// The KHR basic data format descriptor block, enough to place texels. No format table is kept.
+struct Descriptor {
+  std::uint32_t version = 0;
+  std::uint32_t color_model = 0;
+  std::uint32_t color_primaries = 0;
+  std::uint32_t transfer_function = 0;
+  std::uint32_t flags = 0;
+  std::uint32_t block_width = 1;      // texels per block side, 1 for uncompressed formats
+  std::uint32_t block_height = 1;
+  std::uint32_t block_depth = 1;
+  std::uint32_t bytes_per_block = 0;  // sum of bytesPlane[0..7], at least 1
+  std::uint32_t sample_count = 0;     // sample entries in the block
+};
+
+struct KeyValue {
+  std::string key;  // without the terminating NUL, at most max_key_bytes bytes
+  std::vector<std::uint8_t> value;
+};
+
+struct Container {
+  const std::uint8_t* bytes = nullptr;  // the caller's buffer, which must outlive this container
+  std::size_t size = 0;
+  std::uint32_t vk_format = 0;
+  std::uint32_t type_size = 0;
+  std::uint32_t pixel_width = 0;
+  std::uint32_t pixel_height = 1;  // 0 in the file means 1
+  std::uint32_t pixel_depth = 1;   // 0 in the file means 1
+  std::uint32_t layer_count = 1;   // 0 in the file means 1
+  std::uint32_t face_count = 1;
+  Scheme scheme = Scheme::None;
+  Descriptor descriptor;
+  std::vector<Level> levels;         // base level first, then each smaller level
+  std::vector<KeyValue> key_values;  // file order
+  std::uint64_t sgd_offset = 0;
+  std::uint64_t sgd_length = 0;
+
+  // The bytes of one level exactly as they are in the file, supercompressed or not. An out of range level gives an
+  // empty view, never a null dereference. The view is valid while the buffer is.
+  std::span<const std::uint8_t> level_bytes(std::uint32_t level) const;
+
+  // One image of one level: one layer and one face, rows tightly packed. Ok for an uncompressed container only; a
+  // supercompressed level gives Unsupported, because its images exist only after inflation. An out of range level,
+  // layer or face gives BadLevelIndex and an empty view.
+  // Size: blocks_x = ceil(max(1, width >> level) / block_width), the same for y and z from height and depth, and the
+  // image is blocks_x * blocks_y * blocks_z * bytes_per_block bytes.
+  Status image_bytes(std::uint32_t level, std::uint32_t layer, std::uint32_t face,
+                     std::span<const std::uint8_t>& out) const;
+};
+
+struct ParseResult {
+  Status status = Status::TooSmall;
+  Container container;
+  bool ok() const { return status == Status::Ok; }
+};
+
+// Parse untrusted bytes. The buffer is not copied and not modified: the container holds views into it.
+// Checks run in this order and the first failure decides the status:
+//  1. size below kHeaderSize plus the level index of levelCount entries -> TooSmall.
+//  2. the identifier -> BadMagic.
+//  3. Limits -> LimitExceeded.
+//  4. header fields -> BadHeader; a scheme above kMaxScheme, or a non-zero global data length for a scheme without
+//     global data (none, Zstandard, ZLIB) -> Unsupported.
+//  5. section placement: descriptor and key/value offsets 4-byte aligned, global data 8-byte aligned, a zero offset
+//     wherever the length is zero, every section inside the buffer, no two sections overlapping the header, the level
+//     index or each other -> BadIndex.
+//  6. descriptor: total size inside the section and equal to dfdByteLength, block size inside the section, first block
+//     vendor 0 type 0 (otherwise Unsupported), block dimensions at least 1, bytes per block at least 1 -> BadDfd.
+//  7. key/value entries: each entry length a multiple of 4, a terminated key inside the entry, the last entry ending
+//     at the section end -> BadKvd.
+//  8. level index: level offsets aligned to lcm(bytes_per_block, 4) without supercompression and to 1 otherwise, every
+//     range inside the buffer, ascending and non-overlapping, a non-zero length, byteLength equal to
+//     uncompressedByteLength without supercompression, a zero uncompressedByteLength for BasisLZ, and
+//     uncompressedByteLength a multiple of faceCount * layerCount -> BadLevelIndex.
+// A failure returns an empty container: no partial metadata and no views.
+ParseResult parse(const std::uint8_t* data, std::size_t size, const Limits& limits = {});
+
+// FNV-1a 64 over a canonical byte stream of the structure: the header fields, the descriptor fields, the level table
+// and the key/value pairs in file order, each integer as 4 or 8 little-endian bytes. Payload bytes and pointers are not
+// included, so two files that differ only in payload digest the same. For golden tests.
+std::uint64_t digest_container(const Container& c);
+
+}  // namespace lumora::ktx2

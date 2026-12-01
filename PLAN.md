@@ -280,6 +280,7 @@ M1 carry-over (not exit criteria as written, still to do; SPIR-V to GLSL ES thro
 | glTF binary loader (core/glb, M4 asset groundwork, written by the agent) | merged (98e2aaf), CI-verified on Linux and Windows (13 of 13 checks); container, JSON, buffer views, accessors, triangle meshes, limits, fuzz target with corpus, golden digest from an independent Python reference; software evidence only |
 
 | Texture-residency policy (core/texcache: byte-budgeted LRU admission, pinning, transactional eviction and budget changes; CPU metadata for the wallpaper renderer) | merged 15860ba (contributor module, PR #183, 13 of 13 checks on the exact head); 12,722 assertions over 10 cases, exhaustive short-sequence and seeded-trace extents against goldens from an independent Python reference, 21-scenario allocation-failure sweep with strong-guarantee rollback checks, 251 mutations (228 mechanical, 23 handwritten) with 12 survivors: 10 argued equivalent and 2 value-preserving memory-cost variants; CPU residency metadata only, no GPU claims, renderer wiring remains separate; software evidence only |
+| KTX 2.0 container reader (core/ktx2: identifier, header, index, level index, KHR data format descriptor, key/value data and supercompression global data of an untrusted KTX2 texture; payloads exposed as views, no inflation and no transcoding) | interface and stubs on main; contributor implementation pending; not CI-verified; the Zstandard inflater and the Basis transcode are separate modules |
 
 ## 6b. MW: Windows desktop runtime (planned)
 
