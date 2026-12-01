@@ -43,7 +43,7 @@ You do not need to run Windows or Android locally. Pushing to your fork runs the
 
 ## Libraries
 
-Open-source libraries are the default here, not a last resort. If a maintained, cross-platform library does the job, use it instead of writing the code. Check the license first: Apache-2.0 compatible only, no GPL or AGPL, LGPL only dynamically linked. Pin the version or commit, fetch it with CMake FetchContent or the vcpkg manifest, and add its row to [docs/dependency-manifest.md](docs/dependency-manifest.md) in the same pull request. Replacing a hand-written module with a library is welcome; say in the PR what was removed and why the library is better. Writing a component by hand needs a reason in the same manifest: the library fails the license rule, does not build on Windows, Android and Linux, is unmaintained, or the code is product logic no library covers.
+Open-source libraries are the default here, not a last resort. If a maintained, cross-platform library does the job, use it instead of writing the code. Check the license first: Apache-2.0 compatible only, no GPL or AGPL, LGPL only dynamically linked. Pin the version or commit, fetch it with CMake FetchContent, and add its row to [docs/dependency-manifest.md](docs/dependency-manifest.md) in the same pull request. Replacing a hand-written module with a library is welcome; say in the PR what was removed and why the library is better. Writing a component by hand needs a reason in the same manifest: the library fails the license rule, does not build on Windows, Android and Linux, is unmaintained, or the code is product logic no library covers.
 
 ## Code style
 
