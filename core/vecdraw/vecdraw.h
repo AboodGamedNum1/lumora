@@ -1,11 +1,12 @@
-// Lumora CPU vector path drawing (scope Z). Pure CPU, deterministic, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/vecdraw/vecdraw.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only, no libm, no floats, no heap allocation, no
-// recursion, no static mutable state, no pointer values in any decision except the Overlap check.
-// Purpose: the first end-to-end vector pipeline. A path (core/outline commands) is flattened (core/outline over core/flatten),
-// optionally stroked (core/stroke) and filled into an 8-bit anti-aliased coverage mask with core/raster fill_polygons. The module
-// only composes those modules; it contains no flattening, stroking or rasterising logic of its own. Evidence label: software
-// (CPU) only.
+// Lumora CPU vector path drawing (scope Z). Pure CPU, deterministic, no I/O, no threads. The
+// interface in this header is fixed; the contributor implements core/vecdraw/vecdraw.cpp only (plus
+// tests and docs). Results must be bit-identical on Linux, Windows and Android: integer arithmetic,
+// no recursion, no static mutable state, no pointer values in any decision except the Overlap
+// check. Purpose: the first end-to-end vector pipeline. A path (core/outline commands) is flattened
+// (core/outline over core/flatten), optionally stroked (core/stroke) and filled into an 8-bit
+// anti-aliased coverage mask with core/raster fill_polygons. The module only composes those
+// modules; it contains no flattening, stroking or rasterising logic of its own. Evidence label:
+// software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

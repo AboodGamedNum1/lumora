@@ -1,7 +1,9 @@
-// Minimum-cost assignment (square matrix): match every row to a different column at the least total cost.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (working memory is caller scratch). The number of steps must be O(n^3) (for example the Hungarian method with
-// potentials); a factorial or exponential method is not acceptable for the largest input. Evidence label: unit tests only.
+// Minimum-cost assignment (square matrix): match every row to a different column at the least total
+// cost. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics:
+// MSVC), no recursion, no global state, no large automatic arrays (working memory is caller
+// scratch). The number of steps must be O(n^3) (for example the Hungarian method with potentials);
+// a factorial or exponential method is not acceptable for the largest input. Evidence label: unit
+// tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::assign {

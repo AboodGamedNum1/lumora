@@ -1,7 +1,8 @@
-// Eulerian path or circuit of a directed multigraph.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion
-// (a path can be 262144 edges long), no global state, no large automatic arrays (working memory is caller scratch). The number of steps must be linear
-// in n + m (for example Hierholzer's algorithm); a slower method is not acceptable for the largest input. Evidence label: unit tests only.
+// Eulerian path or circuit of a directed multigraph. Integer arithmetic, no 128-bit types (no
+// __int128, no compiler builtins or intrinsics: MSVC), no recursion (a path can be 262144 edges
+// long), no global state, no large automatic arrays (working memory is caller scratch). The number
+// of steps must be linear in n + m (for example Hierholzer's algorithm); a slower method is not
+// acceptable for the largest input. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::euler {

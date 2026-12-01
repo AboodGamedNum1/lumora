@@ -1,6 +1,6 @@
-// Operations on ascending arrays of 32-bit unsigned keys: binary search bounds, merge of two arrays, removal of adjacent duplicates. Pure
-// integer: no floating point, no libm, no 128-bit types or builtins (MSVC), no allocation, no recursion, no global state. Evidence label:
-// unit tests only.
+// Operations on ascending arrays of 32-bit unsigned keys: binary search bounds, merge of two
+// arrays, removal of adjacent duplicates. Integer arithmetic, no 128-bit types or builtins (MSVC),
+// no recursion, no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

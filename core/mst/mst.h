@@ -1,6 +1,8 @@
-// Minimum spanning forest of an undirected weighted graph given as an edge list (Kruskal order with a fixed tie rule), in caller storage.
-// Pure integer: no floating point, no libm, no 128-bit types, no compiler builtins or intrinsics (MSVC), no allocation, no recursion, no global
-// state. The sort and the component handling must have a worst case of O((n + m) log m) or better: no quadratic method. Evidence label: unit tests only.
+// Minimum spanning forest of an undirected weighted graph given as an edge list (Kruskal order with
+// a fixed tie rule), in caller storage. Integer arithmetic, no 128-bit types, no compiler builtins
+// or intrinsics (MSVC), no recursion, no global state. The sort and the component handling must
+// have a worst case of O((n + m) log m) or better: no quadratic method. Evidence label: unit tests
+// only.
 #pragma once
 #include <cstdint>
 namespace lumora::mst {

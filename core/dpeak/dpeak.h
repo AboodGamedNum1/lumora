@@ -1,14 +1,21 @@
-// Ranking of the Dyck words of semilength n (n at most 20) with exactly k peaks (k at most 20), as u64 masks: the Narayana words. A word of 2n characters is the mask whose most significant used bit
-// (bit 2n - 1) is the first character and whose bit 0 is the last; the character '(' is the bit 0 and ')' is the bit 1 (the same layout as core/dyck and core/hdyck). A peak is an occurrence of "()"
-// (a '(' directly followed by a ')'). A mask is valid for (n, k) when it has no bit at position 2n or above (tested only for 2n below 64), every prefix has at least as many '(' as ')', the
-// final height is 0 and the word has exactly k peaks. n = 0 has exactly one valid mask, 0, and only for k = 0 (the empty word has no peak). The valid masks are ranked in numeric order, which is the
-// lexicographic order with '(' before ')': ranks 0 to P(n, k) - 1 with no gaps, P(n, k) the number of valid masks. P(n, k) is the Narayana number C(n, k) C(n, k - 1) / n for n and k at least 1 and k
-// at most n; it is 0 for k = 0 with n at least 1, for k above n with n at least 1, and for n = 0 with k at least 1. The largest count for n at most 20 is P(20, 10) = 1551580888. For n = 3 and k = 2 the
-// three valid masks in rank order are 0xB, 0xD, 0x13 (the words (()()), (())(), ()(())); n = 3 has the counts 0, 1, 3, 1 for k = 0 to 3.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or constexpr tables
-// (a per-call local array is allowed, at most 300000 bytes in total). A shift by 64 or more is not allowed anywhere. Cost: a few tens of thousands of elementary steps at most per call; a loop over
-// all words or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of the Dyck words of semilength n (n at most 20) with exactly k peaks (k at most 20), as
+// u64 masks: the Narayana words. A word of 2n characters is the mask whose most significant used
+// bit (bit 2n - 1) is the first character and whose bit 0 is the last; the character '(' is the bit
+// 0 and ')' is the bit 1 (the same layout as core/dyck and core/hdyck). A peak is an occurrence of
+// "()" (a '(' directly followed by a ')'). A mask is valid for (n, k) when it has no bit at
+// position 2n or above (tested only for 2n below 64), every prefix has at least as many '(' as ')',
+// the final height is 0 and the word has exactly k peaks. n = 0 has exactly one valid mask, 0, and
+// only for k = 0 (the empty word has no peak). The valid masks are ranked in numeric order, which
+// is the lexicographic order with '(' before ')': ranks 0 to P(n, k) - 1 with no gaps, P(n, k) the
+// number of valid masks. P(n, k) is the Narayana number C(n, k) C(n, k - 1) / n for n and k at
+// least 1 and k at most n; it is 0 for k = 0 with n at least 1, for k above n with n at least 1,
+// and for n = 0 with k at least 1. The largest count for n at most 20 is P(20, 10) = 1551580888.
+// For n = 3 and k = 2 the three valid masks in rank order are 0xB, 0xD, 0x13 (the words (()()),
+// (())(), ()(())); n = 3 has the counts 0, 1, 3, 1 for k = 0 to 3. Integer arithmetic, no 128-bit
+// types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state. A
+// shift by 64 or more is not allowed anywhere. Cost: a few tens of thousands of elementary steps at
+// most per call; a loop over all words or all ranks is not acceptable. Evidence label: unit tests
+// only.
 #pragma once
 #include <cstdint>
 namespace lumora::dpeak {

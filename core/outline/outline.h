@@ -1,10 +1,11 @@
-// Lumora CPU outline builder (scope Y). Pure CPU, deterministic, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/outline/outline.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit where needed), no libm, no floats,
-// no heap allocation, no recursion, no static mutable state, no pointer values in any decision except the Overlap check.
-// Purpose: turn a vector path (move, line, quadratic, cubic, close) into flat contours (polylines with a closed flag) that feed
-// core/stroke and core/tess and core/raster. Curves are flattened with core/flatten (the contributor calls flatten_quad and
-// flatten_cubic and does not copy their logic). Evidence label: software (CPU) only.
+// Lumora CPU outline builder (scope Y). Pure CPU, deterministic, no I/O, no threads. The interface
+// in this header is fixed; the contributor implements core/outline/outline.cpp only (plus tests and
+// docs). Results must be bit-identical on Linux, Windows and Android: integer arithmetic (64-bit
+// where needed), no recursion, no static mutable state, no pointer values in any decision except
+// the Overlap check. Purpose: turn a vector path (move, line, quadratic, cubic, close) into flat
+// contours (polylines with a closed flag) that feed core/stroke and core/tess and core/raster.
+// Curves are flattened with core/flatten (the contributor calls flatten_quad and flatten_cubic and
+// does not copy their logic). Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

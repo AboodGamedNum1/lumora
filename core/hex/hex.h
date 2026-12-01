@@ -1,5 +1,5 @@
-// Strict hexadecimal text for small binary blobs (digests, ids). Pure integer: no floating point, no libm, no 128-bit types (MSVC),
-// no allocation, no global state. Evidence label: unit tests only.
+// Strict hexadecimal text for small binary blobs (digests, ids). Integer arithmetic, no 128-bit
+// types (MSVC), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

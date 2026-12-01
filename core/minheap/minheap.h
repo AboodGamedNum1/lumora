@@ -1,5 +1,6 @@
-// Binary min-heap of (key, value) pairs of 32-bit unsigned integers, stored in caller arrays. Pure integer: no floating point, no libm, no
-// 128-bit types or builtins (MSVC), no allocation, no recursion, no global state. Evidence label: unit tests only.
+// Binary min-heap of (key, value) pairs of 32-bit unsigned integers, stored in caller arrays.
+// Integer arithmetic, no 128-bit types or builtins (MSVC), no recursion, no global state. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 

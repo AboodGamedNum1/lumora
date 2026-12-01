@@ -1,7 +1,9 @@
-// Single-source shortest paths in a directed graph with positive u32 edge weights, given as an edge list: the distance to every node, the number of
-// shortest paths and a canonical predecessor. In caller storage. Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler
-// builtins or intrinsics: MSVC), no allocation, no recursion, no global state. The worst case must be O((n + m) log n) or better (a binary heap in
-// scratch, for example): no quadratic method for the largest input. Evidence label: unit tests only.
+// Single-source shortest paths in a directed graph with positive u32 edge weights, given as an edge
+// list: the distance to every node, the number of shortest paths and a canonical predecessor. In
+// caller storage. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or
+// intrinsics: MSVC), no recursion, no global state. The worst case must be O((n + m) log n) or
+// better (a binary heap in scratch, for example): no quadratic method for the largest input.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::sssp {

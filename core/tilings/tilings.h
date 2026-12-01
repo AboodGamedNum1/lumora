@@ -1,9 +1,10 @@
-// Domino tilings of a rectangle: the number of ways to cover an h by w grid exactly with 1 by 2 dominoes (each placed either way round), modulo 998244353.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no static tables. Working memory is automatic (stack) memory of fixed size only: at most 16384 u32 words (64 KiB) in total across all local
-// arrays, no variable-length arrays. A call takes O(8^h * log w) steps or better (profile transfer matrix and fast powers, or a linear recurrence found
-// from it); a method that loops over all w columns is not acceptable for w = kMaxW.
-// Evidence label: unit tests only.
+// Domino tilings of a rectangle: the number of ways to cover an h by w grid exactly with 1 by 2
+// dominoes (each placed either way round), modulo 998244353. Integer arithmetic, no 128-bit types
+// (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state. Working
+// memory is automatic (stack) memory of fixed size only: at most 16384 u32 words (64 KiB) in total
+// across all local arrays, no variable-length arrays. A call takes O(8^h * log w) steps or better
+// (profile transfer matrix and fast powers, or a linear recurrence found from it); a method that
+// loops over all w columns is not acceptable for w = kMaxW. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::tilings {

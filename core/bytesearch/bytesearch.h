@@ -1,6 +1,6 @@
-// Search and comparison on byte strings: first and last occurrence of a needle, count of non-overlapping occurrences, ASCII case-insensitive
-// equality. Pure integer: no floating point, no libm, no 128-bit types or builtins (MSVC), no allocation, no recursion, no global state.
-// Evidence label: unit tests only.
+// Search and comparison on byte strings: first and last occurrence of a needle, count of
+// non-overlapping occurrences, ASCII case-insensitive equality. Integer arithmetic, no 128-bit
+// types or builtins (MSVC), no recursion, no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

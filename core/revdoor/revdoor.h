@@ -1,11 +1,17 @@
-// Ranking of k-subsets of {0, ..., n - 1} (n at most 64) stored as u64 bitmasks (bit i set when the element i is chosen) in the revolving door Gray order. The order is defined by the recursion
-// R(n, 0) = (the empty set) and R(n, k) = R(n - 1, k) followed by the reverse of R(n - 1, k - 1) with the element n - 1 added to every set (R(n, k) is empty for k above n). Two neighbours differ by
-// exactly one element swapped out and one swapped in. So R(5, 2) is the ten masks 0b00011, 0b00110, 0b00101, 0b01100, 0b01010, 0b01001, 0b11000, 0b10100, 0b10010, 0b10001 (ranks 0 to 9), R(4, 3) is
-// 0b0111, 0b1101, 0b1110, 0b1011, and R(4, 1) is 0b0001, 0b0010, 0b0100, 0b1000. The k-subsets of n elements get the ranks 0 to C(n, k) - 1 with no gaps; every C(n, k) for n at most 64 fits a u64 (the
-// largest is C(64, 32) = 1832624140942590534). The first mask of every (n, k) is the k lowest bits and the last is bit n - 1 together with the k - 1 lowest bits (for k at least 1).
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or constexpr tables (a
-// per-call local array is allowed). A shift by 64 or more is not allowed anywhere. Cost: a few thousand elementary steps at most per call; a loop over all masks or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of k-subsets of {0..., n - 1} (n at most 64) stored as u64 bitmasks (bit i set when the
+// element i is chosen) in the revolving door Gray order. The order is defined by the recursion R(n,
+// 0) = (the empty set) and R(n, k) = R(n - 1, k) followed by the reverse of R(n - 1, k - 1) with
+// the element n - 1 added to every set (R(n, k) is empty for k above n). Two neighbours differ by
+// exactly one element swapped out and one swapped in. So R(5, 2) is the ten masks 0b00011, 0b00110,
+// 0b00101, 0b01100, 0b01010, 0b01001, 0b11000, 0b10100, 0b10010, 0b10001 (ranks 0 to 9), R(4, 3) is
+// 0b0111, 0b1101, 0b1110, 0b1011, and R(4, 1) is 0b0001, 0b0010, 0b0100, 0b1000. The k-subsets of n
+// elements get the ranks 0 to C(n, k) - 1 with no gaps; every C(n, k) for n at most 64 fits a u64
+// (the largest is C(64, 32) = 1832624140942590534). The first mask of every (n, k) is the k lowest
+// bits and the last is bit n - 1 together with the k - 1 lowest bits (for k at least 1). Integer
+// arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no
+// recursion, no global state. A shift by 64 or more is not allowed anywhere. Cost: a few thousand
+// elementary steps at most per call; a loop over all masks or all ranks is not acceptable. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::revdoor {

@@ -1,6 +1,7 @@
-// Chinese remainder theorem for moduli that need not be coprime: solve a system of simultaneous congruences over u64 moduli exactly. Pure integer:
-// no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state,
-// no scratch. Every loop must have a fixed bound. Evidence label: unit tests only.
+// Chinese remainder theorem for moduli that need not be coprime: solve a system of simultaneous
+// congruences over u64 moduli exactly. Integer arithmetic, no 128-bit types (no __int128, no
+// compiler builtins or intrinsics: MSVC), no recursion, no global state, no scratch. Every loop
+// must have a fixed bound. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::crt {

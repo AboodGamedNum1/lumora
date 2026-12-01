@@ -1,6 +1,7 @@
-// Distances between two sequences of 32-bit values: longest common subsequence, Levenshtein edit distance, and the longest increasing
-// subsequence length. Pure integer: no floating point, no libm, no 128-bit types or builtins (MSVC), no allocation, no recursion, no global
-// state. All working memory is caller scratch. Evidence label: unit tests only.
+// Distances between two sequences of 32-bit values: longest common subsequence, Levenshtein edit
+// distance, and the longest increasing subsequence length. Integer arithmetic, no 128-bit types or
+// builtins (MSVC), no recursion, no global state. All working memory is caller scratch. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 

@@ -1,5 +1,6 @@
-// Fixed-size bit sets over a caller array of 64-bit words (visibility masks, occupancy maps, dirty flags). Pure integer: no floating
-// point, no libm, no compiler builtins or intrinsics (MSVC), no 128-bit types, no allocation, no global state. Evidence label: unit tests only.
+// Fixed-size bit sets over a caller array of 64-bit words (visibility masks, occupancy maps, dirty
+// flags). Integer arithmetic, no compiler builtins or intrinsics (MSVC), no 128-bit types, no
+// global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

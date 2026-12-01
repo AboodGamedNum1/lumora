@@ -1,7 +1,9 @@
-// Maximum matching of a bipartite graph given as an edge list: the size and, for every vertex, whether it is matched in every, in some or in no
-// maximum matching. In caller storage. Pure integer: no floating point, no libm, no 128-bit types, no compiler builtins or intrinsics (MSVC), no
-// allocation, no recursion (explicit stacks in scratch), no global state. The number of steps must be polynomial in the sizes (for example
-// Hopcroft-Karp plus alternating-path reachability, iterative). Evidence label: unit tests only.
+// Maximum matching of a bipartite graph given as an edge list: the size and, for every vertex,
+// whether it is matched in every, in some or in no maximum matching. In caller storage. Integer
+// arithmetic, no 128-bit types, no compiler builtins or intrinsics (MSVC), no recursion (explicit
+// stacks in scratch), no global state. The number of steps must be polynomial in the sizes (for
+// example Hopcroft-Karp plus alternating-path reachability, iterative). Evidence label: unit tests
+// only.
 #pragma once
 #include <cstdint>
 namespace lumora::matching {

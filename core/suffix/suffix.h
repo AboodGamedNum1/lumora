@@ -1,5 +1,6 @@
-// Suffix array and longest-common-prefix array of a byte string. Pure integer: no floating point, no libm, no 128-bit types or builtins
-// (MSVC), no allocation, no recursion, no global state. Working memory is caller scratch. Evidence label: unit tests only.
+// Suffix array and longest-common-prefix array of a byte string. Integer arithmetic, no 128-bit
+// types or builtins (MSVC), no recursion, no global state. Working memory is caller scratch.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

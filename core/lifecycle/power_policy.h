@@ -1,7 +1,8 @@
-// Power policy (docs/android-lifecycle.md section 10.1 items 2 and 3): turns the battery-saver flag and the render-scale notch
-// of pacing.h into a quality preset, a render-scale percentage and scaled pixel sizes. Pure integer functions. No clock reads,
-// no floating point, no libm, no 128-bit types (MSVC), no allocation. The frame cap side of battery saver stays in pacing.h
-// (frame_interval_ns); this module never touches frame intervals. Evidence label: unit tests only.
+// Power policy (docs/android-lifecycle.md section 10.1 items 2 and 3): turns the battery-saver flag
+// and the render-scale notch of pacing.h into a quality preset, a render-scale percentage and
+// scaled pixel sizes. Integer arithmetic functions. No clock reads, no 128-bit types (MSVC). The
+// frame cap side of battery saver stays in pacing.h (frame_interval_ns); this module never touches
+// frame intervals. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

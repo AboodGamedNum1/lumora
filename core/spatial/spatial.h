@@ -1,9 +1,9 @@
-// Lumora CPU spatial index (scope T). Pure CPU, deterministic, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/spatial/spatial.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit where needed), no libm, no
-// floats, no unordered containers, no static mutable state, no heap allocation, no pointer values in any decision. Purpose:
-// hit testing, culling and nearest queries over many 2D boxes (sprites, particles, UI) for the wallpaper engine.
-// Evidence label: software (CPU) only.
+// Lumora CPU spatial index (scope T). Pure CPU, deterministic, no I/O, no threads. The interface in
+// this header is fixed; the contributor implements core/spatial/spatial.cpp only (plus tests and
+// docs). Results must be bit-identical on Linux, Windows and Android: integer arithmetic (64-bit
+// where needed), no unordered containers, no static mutable state, no pointer values in any
+// decision. Purpose: hit testing, culling and nearest queries over many 2D boxes (sprites,
+// particles, UI) for the wallpaper engine. Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

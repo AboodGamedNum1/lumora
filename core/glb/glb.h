@@ -1,9 +1,10 @@
-// glTF 2.0 binary (.glb) loader for untrusted bytes. Pure CPU, no GPU, no file system, no floating point in decisions except
-// finite checks. Every size is checked in 64-bit arithmetic against the limits before any allocation; failures return a status
-// and an empty model. Supported subset (anything else returns Unsupported, never a guess): triangle primitives
-// (mode 4), POSITION and optional NORMAL as FLOAT VEC3, optional TEXCOORD_0 as FLOAT VEC2, indices as UNSIGNED_BYTE, UNSIGNED_SHORT
-// or UNSIGNED_INT scalars (or none: sequential), one embedded BIN chunk as buffer 0, no sparse accessors, no extensions that are
-// listed in extensionsRequired. Evidence label: software (CPU) only.
+// glTF 2.0 binary (.glb) loader for untrusted bytes. Pure CPU, no GPU, no file system in decisions
+// except finite checks. Every size is checked in 64-bit arithmetic against the limits before any
+// allocation; failures return a status and an empty model. Supported subset (anything else returns
+// Unsupported, never a guess): triangle primitives (mode 4), POSITION and optional NORMAL as FLOAT
+// VEC3, optional TEXCOORD_0 as FLOAT VEC2, indices as UNSIGNED_BYTE, UNSIGNED_SHORT or UNSIGNED_INT
+// scalars (or none: sequential), one embedded BIN chunk as buffer 0, no sparse accessors, no
+// extensions that are listed in extensionsRequired. Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

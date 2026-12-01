@@ -1,8 +1,9 @@
-// Coin tables over a list of coin values: the fewest coins for every amount, the number of ways to make every amount with unlimited coins, and the
-// number of subsets of the coin list that sum to every amount.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (the output table is the only working memory). Each function takes O(m * n) steps for m coins and amounts
-// 0 .. n. Evidence label: unit tests only.
+// Coin tables over a list of coin values: the fewest coins for every amount, the number of ways to
+// make every amount with unlimited coins, and the number of subsets of the coin list that sum to
+// every amount. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or
+// intrinsics: MSVC), no recursion, no global state, no large automatic arrays (the output table is
+// the only working memory). Each function takes O(m * n) steps for m coins and amounts 0 .. n.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::coins {

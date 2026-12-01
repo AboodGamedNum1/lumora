@@ -1,6 +1,6 @@
-// Permutations of small arrays of 32-bit values: next lexicographic arrangement, rank and unrank of a permutation of 0 .. n-1. Pure integer:
-// no floating point, no libm, no 128-bit types or builtins (MSVC), no allocation, no recursion, no global state. Evidence label: unit tests
-// only.
+// Permutations of small arrays of 32-bit values: next lexicographic arrangement, rank and unrank of
+// a permutation of 0 .. n-1. Integer arithmetic, no 128-bit types or builtins (MSVC), no recursion,
+// no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

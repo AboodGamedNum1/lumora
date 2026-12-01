@@ -1,9 +1,10 @@
-// Crash-loop breaker (docs/android-lifecycle.md section 10.7, item 2): a crash log is kept per scene and backend and
-// persisted by the caller; after N crashes inside a time window the scene is disabled, and a scene whose Vulkan
-// runs crashed repeatedly is moved to GLES before the scene itself is disabled. Pure functions on small values: no
-// clock reads, no I/O, no floating point, no persistence. The caller passes the current time in milliseconds
-// (any monotonic-enough wall clock). Evidence label: unit tests only. N and the window are pinned at M2; the
-// defaults below are the plan's initial proposal.
+// Crash-loop breaker (docs/android-lifecycle.md section 10.7, item 2): a crash log is kept per
+// scene and backend and persisted by the caller; after N crashes inside a time window the scene is
+// disabled, and a scene whose Vulkan runs crashed repeatedly is moved to GLES before the scene
+// itself is disabled. Pure functions on small values: no clock reads, no I/O, no persistence. The
+// caller passes the current time in milliseconds (any monotonic-enough wall clock). Evidence label:
+// unit tests only. N and the window are pinned at M2; the defaults below are the plan's initial
+// proposal.
 #pragma once
 #include <cstdint>
 

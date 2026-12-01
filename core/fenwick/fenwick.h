@@ -1,6 +1,6 @@
-// Fenwick tree (binary indexed tree) over a caller array of int64 values: point add, prefix and range sums, and a search for the first prefix
-// that reaches a target. Pure integer: no floating point, no libm, no 128-bit types or builtins (MSVC), no allocation, no global state.
-// Evidence label: unit tests only.
+// Fenwick tree (binary indexed tree) over a caller array of int64 values: point add, prefix and
+// range sums, and a search for the first prefix that reaches a target. Integer arithmetic, no
+// 128-bit types or builtins (MSVC), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

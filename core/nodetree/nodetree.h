@@ -1,7 +1,8 @@
-// Lumora node tree validator (written by the agent). Pure CPU, deterministic, integer only, no I/O, no threads, no heap allocation,
-// no recursion, no static mutable state, no pointer values in any decision except the Overlap check.
-// Purpose: turn a node graph given as child lists (compressed rows, as glTF scenes and UI trees provide them) into a validated forest
-// with parent links, depths, a preorder and subtree sizes, in bounded time and space. Evidence label: software (CPU) only.
+// Lumora node tree validator (written by the agent). Pure CPU, deterministic, integer arithmetic, no I/O,
+// no threads, no recursion, no static mutable state, no pointer values in any decision except the
+// Overlap check. Purpose: turn a node graph given as child lists (compressed rows, as glTF scenes
+// and UI trees provide them) into a validated forest with parent links, depths, a preorder and
+// subtree sizes, in bounded time and space. Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

@@ -1,6 +1,7 @@
-// Arithmetic tables over 0 .. limit by sieving: the smallest prime factor, Euler's totient and the Moebius function. In caller storage. Pure
-// integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no scratch. Every loop must have a bound that depends only on limit. Evidence label: unit tests only.
+// Arithmetic tables over 0 .. limit by sieving: the smallest prime factor, Euler's totient and the
+// Moebius function. In caller storage. Integer arithmetic, no 128-bit types (no __int128, no
+// compiler builtins or intrinsics: MSVC), no recursion, no global state, no scratch. Every loop
+// must have a bound that depends only on limit. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::sieve {

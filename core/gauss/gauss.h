@@ -1,7 +1,9 @@
-// Gaussian elimination over the field of residues modulo the prime 998244353: determinant, rank and one canonical solution of a linear system.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (working memory is caller scratch). The number of field operations must be O(rows * cols * min(rows, cols));
-// a factorial or exponential method is not acceptable for the largest input. Evidence label: unit tests only.
+// Gaussian elimination over the field of residues modulo the prime 998244353: determinant, rank and
+// one canonical solution of a linear system. Integer arithmetic, no 128-bit types (no __int128, no
+// compiler builtins or intrinsics: MSVC), no recursion, no global state, no large automatic arrays
+// (working memory is caller scratch). The number of field operations must be O(rows * cols *
+// min(rows, cols)); a factorial or exponential method is not acceptable for the largest input.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::gauss {

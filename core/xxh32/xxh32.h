@@ -1,5 +1,6 @@
-// xxHash32 (32-bit non-cryptographic hash) for cache keys and content ids, one-shot and streaming. Pure integer: no floating point, no
-// libm, no 128-bit types (MSVC), no allocation, no global state. Evidence label: unit tests only. Not for security.
+// xxHash32 (32-bit non-cryptographic hash) for cache keys and content ids, one-shot and streaming.
+// Integer arithmetic, no 128-bit types (MSVC), no global state. Evidence label: unit tests only.
+// Not for security.
 #pragma once
 #include <cstdint>
 

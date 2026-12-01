@@ -1,14 +1,17 @@
-// Ranking of the distinct permutations of a multiset (arrangements of a word with given letter counts) as u64 masks. The multiset is given by counts[0..k-1]:
-// letter s occurs counts[s] times (a count may be 0), k is from 1 to 8, and the word has n = counts[0] + ... + counts[k-1] letters, n at most 20. A word is the mask in which
-// each letter takes three bits, the first letter in the most significant used triple (bits 3n - 1 to 3n - 3) and the last letter in bits 2 to 0. So for the counts {2, 1}
-// the words 001, 010, 100 are the masks 1, 8 and 64. The words are ranked in lexicographic order of the letters, which is the numeric order of the masks: the words
-// get the ranks 0 to M - 1 with no gaps, M = n! / (counts[0]! ... counts[k-1]!) the multinomial coefficient (M is at most 8^20 and always fits a u64). n = 0 (all counts 0)
-// has exactly one word, the empty one, mask 0.
-// A mask is valid for the counts when it has no bit at position 3n or above, every letter is below k, and letter s occurs exactly counts[s] times.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no static or constexpr tables (a per-call local array is allowed). Cost: a few thousand elementary steps at most per call; a loop over all words or
-// all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of the distinct permutations of a multiset (arrangements of a word with given letter
+// counts) as u64 masks. The multiset is given by counts[0..k-1]: letter s occurs counts[s] times (a
+// count may be 0), k is from 1 to 8, and the word has n = counts[0] + ... + counts[k-1] letters, n
+// at most 20. A word is the mask in which each letter takes three bits, the first letter in the
+// most significant used triple (bits 3n - 1 to 3n - 3) and the last letter in bits 2 to 0. So for
+// the counts {2, 1} the words 001, 010, 100 are the masks 1, 8 and 64. The words are ranked in
+// lexicographic order of the letters, which is the numeric order of the masks: the words get the
+// ranks 0 to M - 1 with no gaps, M = n! / (counts[0]! ... counts[k-1]!) the multinomial coefficient
+// (M is at most 8^20 and always fits a u64). n = 0 (all counts 0) has exactly one word, the empty
+// one, mask 0. A mask is valid for the counts when it has no bit at position 3n or above, every
+// letter is below k, and letter s occurs exactly counts[s] times. Integer arithmetic, no 128-bit
+// types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state.
+// Cost: a few thousand elementary steps at most per call; a loop over all words or all ranks is not
+// acceptable. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::mperm {

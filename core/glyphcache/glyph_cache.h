@@ -1,6 +1,7 @@
-// Glyph cache index: maps a glyph raster key to a caller-owned 32-bit value (for example an atlas slot) with least-recently-used
-// eviction. Fixed capacity, linear search, no allocation, no hashing, no clock (recency is an internal counter), integer only, no
-// 128-bit types (MSVC). It stores no pixels. Evidence label: unit tests only.
+// Glyph cache index: maps a glyph raster key to a caller-owned 32-bit value (for example an atlas
+// slot) with least-recently-used eviction. Fixed capacity, linear search, no hashing, no clock
+// (recency is an internal counter), integer arithmetic, no 128-bit types (MSVC). It stores no pixels.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

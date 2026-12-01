@@ -1,11 +1,12 @@
-// Collatz trajectories over u64: the map x -> x / 2 for even x and x -> 3 x + 1 for odd x, run from n until it reaches 1. collatz_steps gives the number of
-// steps taken (1 is reached after 0 steps from n = 1), collatz_peak the largest value met on the way (n itself included). The map is only followed while 3 x + 1
-// fits a u64 (at most 2^64 - 1): the first odd x on the trajectory with 3 x + 1 above 2^64 - 1 makes the call fail with Overflow, even when the trajectory would
-// come back down later.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global
-// state, no arrays, no tables. Cost: O(steps) per call with O(1) memory (at most a few thousand steps for any n that does not overflow); the overflow test is
-// an exact comparison, not a floating-point or wrapped-result test.
-// Evidence label: unit tests only.
+// Collatz trajectories over u64: the map x -> x / 2 for even x and x -> 3 x + 1 for odd x, run from
+// n until it reaches 1. collatz_steps gives the number of steps taken (1 is reached after 0 steps
+// from n = 1), collatz_peak the largest value met on the way (n itself included). The map is only
+// followed while 3 x + 1 fits a u64 (at most 2^64 - 1): the first odd x on the trajectory with 3 x
+// + 1 above 2^64 - 1 makes the call fail with Overflow, even when the trajectory would come back
+// down later. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or
+// intrinsics: MSVC), no recursion, no global state, no arrays. Cost: O(steps) per call with O(1)
+// memory (at most a few thousand steps for any n that does not overflow); the overflow test is an
+// exact comparison, not a floating-point or wrapped-result test. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::collatz {

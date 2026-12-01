@@ -1,13 +1,18 @@
-// Ranking of the binary words of length n with no run of r or more consecutive 1 bits (n and r at most 64, r at least 1), as u64 masks. A word is stored with its first symbol in bit n - 1
-// and its last symbol in bit 0, so the lexicographic order of the words is the numeric order of the masks. A mask is valid for (n, r) when it has no bit at position n or above (for n = 64
-// there is no such bit and nothing is shifted by 64; for n = 0 the only valid mask is 0) and no r adjacent set bits (r = 1 therefore allows only the mask 0). So for n = 4 and r = 2 the eight
-// valid masks, in rank order, are 0x0, 0x1, 0x2, 0x4, 0x5, 0x8, 0x9, 0xA (ranks 0 to 7), and for n = 3 and r = 3 the seven valid masks are 0x0 to 0x6 (0x7 has a run of three). The count
-// N(n, r) is the number of valid masks: it is 2^n for n below r, and N(n, r) = N(n - 1, r) + N(n - 2, r) + ... + N(n - r, r) for n of at least r (so N(r, r) = 2^r - 1). It never exceeds 2^64 - 1 (the largest, N(64, 64), is
+// Ranking of the binary words of length n with no run of r or more consecutive 1 bits (n and r at
+// most 64, r at least 1), as u64 masks. A word is stored with its first symbol in bit n - 1 and its
+// last symbol in bit 0, so the lexicographic order of the words is the numeric order of the masks.
+// A mask is valid for (n, r) when it has no bit at position n or above (for n = 64 there is no such
+// bit and nothing is shifted by 64; for n = 0 the only valid mask is 0) and no r adjacent set bits
+// (r = 1 therefore allows only the mask 0). So for n = 4 and r = 2 the eight valid masks, in rank
+// order, are 0x0, 0x1, 0x2, 0x4, 0x5, 0x8, 0x9, 0xA (ranks 0 to 7), and for n = 3 and r = 3 the
+// seven valid masks are 0x0 to 0x6 (0x7 has a run of three). The count N(n, r) is the number of
+// valid masks: it is 2^n for n below r, and N(n, r) = N(n - 1, r) + N(n - 2, r) + ... + N(n - r, r)
+// for n of at least r (so N(r, r) = 2^r - 1). It never exceeds 2^64 - 1 (the largest, N(64, 64), is
 // 2^64 - 1: every word except all ones), so every count fits a u64 and there is no TooLarge result.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or constexpr
-// tables (a per-call local array is allowed). A shift by 64 or more is not allowed anywhere. Cost: a few thousand elementary steps at most per call; a loop over all words or all ranks is not
-// acceptable.
-// Evidence label: unit tests only.
+// Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no
+// recursion, no global state. A shift by 64 or more is not allowed anywhere. Cost: a few thousand
+// elementary steps at most per call; a loop over all words or all ranks is not acceptable. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::norun {

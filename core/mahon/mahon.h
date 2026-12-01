@@ -1,11 +1,17 @@
-// Ranking of the permutations of {0, ..., n - 1} with exactly k inversions (the Mahonian numbers), written as a byte array perm[0], ..., perm[n - 1] (one byte per value). An inversion is a pair
-// i < j with perm[i] > perm[j]. Limits: n is at most 16 and k is at most 120 (= 16 * 15 / 2). The permutations are ranked in lexicographic order of the sequence (perm[0] first, smaller first),
-// ranks 0 to M(n, k) - 1 with no gaps, where M(n, k) is the number of such permutations (M(n, k) = 0 for k above n (n - 1) / 2). So the permutations of 3 elements with 1 inversion are [0 2 1] and
-// [1 0 2] (ranks 0 and 1), and the permutations of 4 elements with 2 inversions are [0 2 3 1], [0 3 1 2], [1 0 3 2], [1 2 0 3], [2 0 1 3] (ranks 0 to 4). n = 0 has exactly one permutation, the empty
-// one, and it has 0 inversions (so k = 0 gives count 1 and every k above 0 gives count 0). The largest count is M(16, 60) = 738680521142, so every count fits a u64 (and every partial sum of a rank).
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or constexpr tables
-// (a per-call local array is allowed, at most 300000 bytes in total). Cost: a few tens of thousands of elementary steps at most per call; a loop over all permutations or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of the permutations of {0..., n - 1} with exactly k inversions (the Mahonian numbers),
+// written as a byte array perm[0]..., perm[n - 1] (one byte per value). An inversion is a pair i <
+// j with perm[i] > perm[j]. Limits: n is at most 16 and k is at most 120 (= 16 * 15 / 2). The
+// permutations are ranked in lexicographic order of the sequence (perm[0] first, smaller first),
+// ranks 0 to M(n, k) - 1 with no gaps, where M(n, k) is the number of such permutations (M(n, k) =
+// 0 for k above n (n - 1) / 2). So the permutations of 3 elements with 1 inversion are [0 2 1] and
+// [1 0 2] (ranks 0 and 1), and the permutations of 4 elements with 2 inversions are [0 2 3 1], [0 3
+// 1 2], [1 0 3 2], [1 2 0 3], [2 0 1 3] (ranks 0 to 4). n = 0 has exactly one permutation, the
+// empty one, and it has 0 inversions (so k = 0 gives count 1 and every k above 0 gives count 0).
+// The largest count is M(16, 60) = 738680521142, so every count fits a u64 (and every partial sum
+// of a rank). Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or
+// intrinsics: MSVC), no recursion, no global state. Cost: a few tens of thousands of elementary
+// steps at most per call; a loop over all permutations or all ranks is not acceptable. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::mahon {

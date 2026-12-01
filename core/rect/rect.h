@@ -1,5 +1,6 @@
-// Integer rectangles (damage regions, clip boxes): validity, intersection, bounding union, point test and area. Pure integer: no floating
-// point, no libm, no 128-bit types (MSVC), no allocation, no global state. All intermediate sums are 64-bit. Evidence label: unit tests only.
+// Integer rectangles (damage regions, clip boxes): validity, intersection, bounding union, point
+// test and area. Integer arithmetic, no 128-bit types (MSVC), no global state. All intermediate
+// sums are 64-bit. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

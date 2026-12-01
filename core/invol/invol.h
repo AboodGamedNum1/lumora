@@ -1,14 +1,20 @@
-// Ranking of involutions (permutations p of {0, ..., n - 1} with p(p(i)) = i for every i, so every cycle has length 1 or 2; fixed points are allowed), n at most 16, as u64 masks.
-// The involution p is stored with the value p(0) in the most significant used nibble (bits 4n - 1 to 4n - 4) down to p(n - 1) in bits 3 to 0, four bits per value. So for n = 3 the four
-// involutions 0, 1, 2 and 0, 2, 1 and 1, 0, 2 and 2, 1, 0 are the masks 0x012, 0x021, 0x102 and 0x210 (a leading value 0 is a zero nibble, so the mask is the same number). The involutions are
-// ranked in lexicographic order of the value sequence p(0), p(1), ..., which is the numeric order of the masks: the involutions of n elements get the ranks 0 to I_n - 1 with no gaps, I_n the
-// n-th involution number (I_0 = 1, I_1 = 1, I_2 = 2, I_3 = 4, I_4 = 10; I_n = I_(n-1) + (n - 1) I_(n-2); I_16 = 46206736). The count function also works for n up to 31 (I_31 = 3666624057550245376
-// is the largest involution number below 2^64; I_32 = 22481059424730751232 does not fit).
-// A mask is valid for n when it has no bit at position 4n or above (for n = 16 there is no such bit and nothing is shifted by 64), every value is below n, the values are all different, and
-// p(p(i)) = i for every i. n = 0 has exactly one involution, the empty one, mask 0; n = 1 has exactly one, mask 0.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or
-// constexpr tables (a per-call local array is allowed). Cost: a few thousand elementary steps at most per call; a loop over all involutions or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of involutions (permutations p of {0..., n - 1} with p(p(i)) = i for every i, so every
+// cycle has length 1 or 2; fixed points are allowed), n at most 16, as u64 masks. The involution p
+// is stored with the value p(0) in the most significant used nibble (bits 4n - 1 to 4n - 4) down to
+// p(n - 1) in bits 3 to 0, four bits per value. So for n = 3 the four involutions 0, 1, 2 and 0, 2,
+// 1 and 1, 0, 2 and 2, 1, 0 are the masks 0x012, 0x021, 0x102 and 0x210 (a leading value 0 is a
+// zero nibble, so the mask is the same number). The involutions are ranked in lexicographic order
+// of the value sequence p(0), p(1)..., which is the numeric order of the masks: the involutions of
+// n elements get the ranks 0 to I_n - 1 with no gaps, I_n the n-th involution number (I_0 = 1, I_1
+// = 1, I_2 = 2, I_3 = 4, I_4 = 10; I_n = I_(n-1) + (n - 1) I_(n-2); I_16 = 46206736). The count
+// function also works for n up to 31 (I_31 = 3666624057550245376 is the largest involution number
+// below 2^64; I_32 = 22481059424730751232 does not fit). A mask is valid for n when it has no bit
+// at position 4n or above (for n = 16 there is no such bit and nothing is shifted by 64), every
+// value is below n, the values are all different, and p(p(i)) = i for every i. n = 0 has exactly
+// one involution, the empty one, mask 0; n = 1 has exactly one, mask 0. Integer arithmetic, no
+// 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global
+// state. Cost: a few thousand elementary steps at most per call; a loop over all involutions or all
+// ranks is not acceptable. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::invol {

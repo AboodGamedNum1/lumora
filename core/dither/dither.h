@@ -1,5 +1,5 @@
-// Ordered dither for 16-bit to 8-bit color quantization (gradients on 8-bit displays band without it). Pure integer: no floating
-// point, no libm, no 128-bit types (MSVC), no allocation, no clock. Evidence label: unit tests only.
+// Ordered dither for 16-bit to 8-bit color quantization (gradients on 8-bit displays band without
+// it). Integer arithmetic, no 128-bit types (MSVC), no clock. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

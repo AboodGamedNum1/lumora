@@ -1,9 +1,10 @@
-// Lumora CPU polygon rasterizer (scope O). Pure CPU, deterministic, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/raster/raster.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit intermediates where
-// needed), no libm, no floats, no unordered containers, no pointer values in any decision.
-// Purpose: anti-aliased 8-bit coverage masks for filled polygons (vector shapes, glyph outlines, UI shapes), the missing
-// step between core/spline (curves) and the sprite batcher. Evidence label for this module: software (CPU) only.
+// Lumora CPU polygon rasterizer (scope O). Pure CPU, deterministic, no I/O, no threads. The
+// interface in this header is fixed; the contributor implements core/raster/raster.cpp only (plus
+// tests and docs). Results must be bit-identical on Linux, Windows and Android: integer arithmetic
+// (64-bit intermediates where needed), no unordered containers, no pointer values in any decision.
+// Purpose: anti-aliased 8-bit coverage masks for filled polygons (vector shapes, glyph outlines, UI
+// shapes), the missing step between core/spline (curves) and the sprite batcher. Evidence label for
+// this module: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

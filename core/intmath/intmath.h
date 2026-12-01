@@ -1,6 +1,6 @@
-// Exact integer helpers: square root, gcd and lcm, 64-bit checked arithmetic, and a * b / d with an exact 128-bit intermediate. Pure
-// integer: no floating point, no libm, no __int128 and no compiler builtins or intrinsics (MSVC), no allocation, no global state.
-// Evidence label: unit tests only.
+// Exact integer helpers: square root, gcd and lcm, 64-bit checked arithmetic, and a * b / d with an
+// exact 128-bit intermediate. Integer arithmetic, no __int128 and no compiler builtins or
+// intrinsics (MSVC), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

@@ -1,6 +1,7 @@
-// Convex hull of integer points in the plane (the vertices only, as indices into the caller's arrays). Pure integer: no floating point, no
-// libm, no 128-bit types, no compiler builtins or intrinsics (MSVC), no allocation, no recursion, no global state. The sort must have a
-// worst case of O(n log n): no quadratic method. Evidence label: unit tests only.
+// Convex hull of integer points in the plane (the vertices only, as indices into the caller's
+// arrays). Integer arithmetic, no 128-bit types, no compiler builtins or intrinsics (MSVC), no
+// recursion, no global state. The sort must have a worst case of O(n log n): no quadratic method.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::hull2d {

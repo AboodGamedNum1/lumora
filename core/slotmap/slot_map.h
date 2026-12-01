@@ -1,6 +1,6 @@
-// Generational handle allocator with 256 slots (stale-handle detection for scene resources). It stores no payload, only which slots are
-// in use and their generation. Pure integer: no floating point, no libm, no 128-bit types (MSVC), no allocation, no global state, no
-// locking. Evidence label: unit tests only.
+// Generational handle allocator with 256 slots (stale-handle detection for scene resources). It
+// stores no payload, only which slots are in use and their generation. Integer arithmetic, no
+// 128-bit types (MSVC), no global state, no locking. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

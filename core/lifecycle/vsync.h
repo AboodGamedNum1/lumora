@@ -1,7 +1,7 @@
-// Vsync period estimator (docs/android-lifecycle.md section 10.1: pacing is derived from the measured Choreographer
-// vsync period). Feeds frame timestamps in nanoseconds and returns the median of the most recent frame deltas, which
-// is the vsync_period_ns input of pacing.h. Integer only: no clock reads, no floating point, no libm, no 128-bit
-// types (MSVC), no allocation. Evidence label: unit tests only.
+// Vsync period estimator (docs/android-lifecycle.md section 10.1: pacing is derived from the
+// measured Choreographer vsync period). Feeds frame timestamps in nanoseconds and returns the
+// median of the most recent frame deltas, which is the vsync_period_ns input of pacing.h. Integer
+// arithmetic: no clock reads, no 128-bit types (MSVC). Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

@@ -1,11 +1,17 @@
-// Prime counting without a sieve of size x: the number of primes up to x, the sum of the primes up to x, and the n-th prime. The counts must come from a sublinear method (for example the Lucy_Hedgehog
-// recurrence over the O(sqrt(x)) distinct values floor(x / i), or Meissel-Lehmer); a sieve of x bytes or bits, a loop over all integers up to x, trial division of every integer, and a precomputed
-// table of results are not acceptable. A sieve up to sqrt(x) is fine. Limits: pi_count takes x up to 1,000,000,000 (u32); prime_sum takes x up to 100,000,000 (the sum 279209790387276 fits a u64 with
-// room, and the intermediate x (x + 1) / 2 never wraps); nth_prime takes n from 1 to 5,761,455 (the 5,761,455-th prime is 99,999,989, the largest prime below 10^8). Larger arguments are BadArgument.
-// Pure integer: no floating point, no libm (no sqrt from <cmath>: take integer square roots by integer arithmetic), no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no
-// allocation, no recursion, no global state, no static or constexpr tables (a per-call local array is allowed, at most 300000 bytes in total). A shift by 64 or more is not allowed anywhere.
-// Cost: at most about 10^8 elementary steps for one pi_count or prime_sum call (x^(3/4) is about 5.6 million at 10^9 for the Lucy method) and about 30 times that for nth_prime (a search on pi_count);
-// the whole test suite must finish within 40 seconds on the sanitizer build, 10 seconds per case. Evidence label: unit tests only.
+// Prime counting without a sieve of size x: the number of primes up to x, the sum of the primes up
+// to x, and the n-th prime. The counts must come from a sublinear method (for example the
+// Lucy_Hedgehog recurrence over the O(sqrt(x)) distinct values floor(x / i), or Meissel-Lehmer); a
+// sieve of x bytes or bits, a loop over all integers up to x, trial division of every integer, and
+// a precomputed table of results are not acceptable. A sieve up to sqrt(x) is fine. Limits:
+// pi_count takes x up to 1,000,000,000 (u32); prime_sum takes x up to 100,000,000 (the sum
+// 279209790387276 fits a u64 with room, and the intermediate x (x + 1) / 2 never wraps); nth_prime
+// takes n from 1 to 5,761,455 (the 5,761,455-th prime is 99,999,989, the largest prime below 10^8).
+// Larger arguments are BadArgument. Integer arithmetic, no 128-bit types (no __int128, no compiler
+// builtins or intrinsics: MSVC), no recursion, no global state. A shift by 64 or more is not
+// allowed anywhere. Cost: at most about 10^8 elementary steps for one pi_count or prime_sum call
+// (x^(3/4) is about 5.6 million at 10^9 for the Lucy method) and about 30 times that for nth_prime
+// (a search on pi_count); the whole test suite must finish within 40 seconds on the sanitizer
+// build, 10 seconds per case. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::picount {

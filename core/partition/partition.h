@@ -1,8 +1,8 @@
-// Integer partition counts modulo 998244353: unrestricted partitions, partitions into distinct parts, and partitions into at most k parts, as tables over
-// every size 0 .. n.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (the output table is the only working memory, except where a function below names caller scratch).
-// Evidence label: unit tests only.
+// Integer partition counts modulo 998244353: unrestricted partitions, partitions into distinct
+// parts, and partitions into at most k parts, as tables over every size 0 .. n. Integer arithmetic,
+// no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global
+// state, no large automatic arrays (the output table is the only working memory, except where a
+// function below names caller scratch). Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::partition {

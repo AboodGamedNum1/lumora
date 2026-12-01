@@ -1,9 +1,12 @@
-// Binomial coefficients of u64 arguments modulo a small prime p (2 to 65521, p prime), by Lucas' theorem, and the exponent of p in the coefficient by Kummer's theorem.
-// C(n, k) mod p is the product of C(n_i, k_i) mod p over the base-p digits n_i and k_i of n and k (0 as soon as some k_i is above n_i); the exponent of p in C(n, k)
-// is the number of carries when k and n - k are added in base p. The coefficient itself is never formed (it is far beyond u64), and C(n, k) = 0 for k above n.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global
-// state, no arrays, no tables. Cost: at most 64 base-p digits (p = 2), each digit costing O(p) steps at most; a loop over all n or k is not acceptable.
-// Evidence label: unit tests only.
+// Binomial coefficients of u64 arguments modulo a small prime p (2 to 65521, p prime), by Lucas'
+// theorem, and the exponent of p in the coefficient by Kummer's theorem. C(n, k) mod p is the
+// product of C(n_i, k_i) mod p over the base-p digits n_i and k_i of n and k (0 as soon as some k_i
+// is above n_i); the exponent of p in C(n, k) is the number of carries when k and n - k are added
+// in base p. The coefficient itself is never formed (it is far beyond u64), and C(n, k) = 0 for k
+// above n. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics:
+// MSVC), no recursion, no global state, no arrays. Cost: at most 64 base-p digits (p = 2), each
+// digit costing O(p) steps at most; a loop over all n or k is not acceptable. Evidence label: unit
+// tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::binmod {

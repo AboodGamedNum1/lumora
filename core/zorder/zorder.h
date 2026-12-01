@@ -1,5 +1,6 @@
-// Space-filling curve indexes over integer grids: Morton (Z-order) in 2D and 3D, and the Hilbert curve in 2D. Pure integer: no floating point,
-// no libm, no 128-bit types or builtins (MSVC), no allocation, no recursion, no global state. Evidence label: unit tests only.
+// Space-filling curve indexes over integer grids: Morton (Z-order) in 2D and 3D, and the Hilbert
+// curve in 2D. Integer arithmetic, no 128-bit types or builtins (MSVC), no recursion, no global
+// state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

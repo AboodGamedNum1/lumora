@@ -1,9 +1,9 @@
-// Structural audit of a .lumora ZIP container, before any entry is read or inflated.
-// Pure function on a byte buffer: no file system, no inflate, no allocation beyond the result.
-// It checks the container layout and the agreement between central directory and local headers,
-// then returns the entry list. The caller applies core/package/entry_policy.h to that list.
-// Source of the rules: docs/security-model.md, "Archive defenses". Everything not allowed below
-// is rejected; the audit never repairs or guesses. Evidence label: unit tests only.
+// Structural audit of a .lumora ZIP container, before any entry is read or inflated. Pure function
+// on a byte buffer: no file system, no inflate beyond the result. It checks the container layout
+// and the agreement between central directory and local headers, then returns the entry list. The
+// caller applies core/package/entry_policy.h to that list. Source of the rules:
+// docs/security-model.md, "Archive defenses". Everything not allowed below is rejected; the audit
+// never repairs or guesses. Evidence label: unit tests only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

@@ -1,8 +1,8 @@
-// Lumora 2D sprite batcher (scope K). Pure CPU, deterministic, no I/O, no threads.
-// The interface in this header is fixed; the contributor implements core/batch/batch.cpp only.
-// It builds vertex and index buffers for a renderer from a list of sprites. It uses the transform module
-// (xform.h) and nothing else from the project. Results must be bit-identical on Linux, Windows and Android:
-// only + - * / sqrt, double internally, FMA contraction off, no libm transcendentals, and no constant division by
+// Lumora 2D sprite batcher (scope K). Pure CPU, deterministic, no I/O, no threads. The interface in
+// this header is fixed; the contributor implements core/batch/batch.cpp only. It builds vertex and
+// index buffers for a renderer from a list of sprites. It uses the transform module (xform.h) and
+// nothing else from the project. Results must be bit-identical on Linux, Windows and Android: only
+// + - * / sqrt, double internally, FMA contraction off transcendentals, and no constant division by
 // zero or constant overflow (MSVC rejects those at compile time).
 #pragma once
 #include <cstddef>

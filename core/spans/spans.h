@@ -1,5 +1,5 @@
-// Set of up to 16 disjoint integer intervals (dirty ranges, free ranges, selection runs). Pure integer: no floating point, no libm, no
-// 128-bit types (MSVC), no allocation, no global state. Evidence label: unit tests only.
+// Set of up to 16 disjoint integer intervals (dirty ranges, free ranges, selection runs). Integer
+// arithmetic, no 128-bit types (MSVC), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

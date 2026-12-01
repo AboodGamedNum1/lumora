@@ -1,8 +1,8 @@
-// Audio-reactive analysis core (docs/physics-audio.md, "Audio reactivity"): loudness, envelope following and an
-// integer FFT power spectrum on 16-bit PCM blocks. Pure functions on caller-owned buffers: no I/O, no platform
-// calls, no allocation beyond small local tables, no floating point and no libm in the analysis path, so every
-// result is bit-exact on every compiler. The microphone capture and the capability gate live elsewhere
-// (core/package/capabilities.h). Evidence label: unit tests only.
+// Audio-reactive analysis core (docs/physics-audio.md, "Audio reactivity"): loudness, envelope
+// following and an integer FFT power spectrum on 16-bit PCM blocks. Pure functions on caller-owned
+// buffers: no I/O, no platform calls beyond small local tables in the analysis path, so every
+// result is bit-exact on every compiler. The microphone capture and the capability gate live
+// elsewhere (core/package/capabilities.h). Evidence label: unit tests only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

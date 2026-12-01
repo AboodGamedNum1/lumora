@@ -1,6 +1,7 @@
-// Rank and select over a bit vector: how many bits are set before a position, and where the k-th set bit is. Pure integer: no floating point,
-// no libm, no 128-bit types, NO compiler builtins or intrinsics (no popcount builtin: MSVC), no allocation, no recursion, no global state.
-// The directory is caller storage. Evidence label: unit tests only.
+// Rank and select over a bit vector: how many bits are set before a position, and where the k-th
+// set bit is. Integer arithmetic, no 128-bit types, NO compiler builtins or intrinsics (no popcount
+// builtin: MSVC), no recursion, no global state. The directory is caller storage. Evidence label:
+// unit tests only.
 #pragma once
 #include <cstdint>
 

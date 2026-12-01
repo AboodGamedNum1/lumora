@@ -1,6 +1,7 @@
-// Exact integer roots and powers over u64: the floor of the k-th root, the maximal perfect-power form of a number, and a checked power. Pure
-// integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no scratch. Every loop must have a fixed bound. Evidence label: unit tests only.
+// Exact integer roots and powers over u64: the floor of the k-th root, the maximal perfect-power
+// form of a number, and a checked power. Integer arithmetic, no 128-bit types (no __int128, no
+// compiler builtins or intrinsics: MSVC), no recursion, no global state, no scratch. Every loop
+// must have a fixed bound. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::iroot {

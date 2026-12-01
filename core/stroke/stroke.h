@@ -1,10 +1,10 @@
-// Lumora CPU stroker (scope W). Pure CPU, deterministic, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/stroke/stroke.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit where needed), no libm, no floats,
-// no heap allocation, no recursion, no static mutable state, no pointer values in any decision except the Overlap check.
-// Purpose: turn a polyline or polygon outline into a set of convex counter-clockwise contours that core/raster fill_polygons
-// fills with the NonZero rule (overlaps union correctly because every contour has the same winding). Evidence label: software
-// (CPU) only.
+// Lumora CPU stroker (scope W). Pure CPU, deterministic, no I/O, no threads. The interface in this
+// header is fixed; the contributor implements core/stroke/stroke.cpp only (plus tests and docs).
+// Results must be bit-identical on Linux, Windows and Android: integer arithmetic (64-bit where
+// needed), no recursion, no static mutable state, no pointer values in any decision except the
+// Overlap check. Purpose: turn a polyline or polygon outline into a set of convex counter-clockwise
+// contours that core/raster fill_polygons fills with the NonZero rule (overlaps union correctly
+// because every contour has the same winding). Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

@@ -1,7 +1,7 @@
-// Lumora 2D path module (scope H). Pure CPU, deterministic, no I/O, no threads.
-// The interface in this header is fixed; the contributor implements core/spline/spline.cpp only.
-// Results must be bit-identical on Linux, Windows and Android: no libm transcendental calls
-// (sin, cos, atan2, pow, exp, log); only + - * / sqrt, double internally, FMA contraction off.
+// Lumora 2D path module (scope H). Pure CPU, deterministic, no I/O, no threads. The interface in
+// this header is fixed; the contributor implements core/spline/spline.cpp only. Results must be
+// bit-identical on Linux, Windows and Android transcendental calls (sin, cos, atan2, pow, exp,
+// log); only + - * / sqrt, double internally, FMA contraction off.
 #pragma once
 #include <cstddef>
 #include <cstdint>

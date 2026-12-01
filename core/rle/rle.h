@@ -1,5 +1,5 @@
-// Run-length coding of byte buffers (coverage masks, atlas padding, simple scene records). Pure integer: no floating point, no libm, no
-// 128-bit types (MSVC), no allocation, no global state. Evidence label: unit tests only.
+// Run-length coding of byte buffers (coverage masks, atlas padding, simple scene records). Integer
+// arithmetic, no 128-bit types (MSVC), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

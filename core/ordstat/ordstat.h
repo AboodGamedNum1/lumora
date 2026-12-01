@@ -1,6 +1,6 @@
-// Order statistics of arrays of 32-bit values: the k-th smallest value and the number of inversions. Pure integer: no floating point, no libm,
-// no 128-bit types or builtins (MSVC), no allocation, no recursion, no global state. Working memory is caller scratch. Evidence label: unit
-// tests only.
+// Order statistics of arrays of 32-bit values: the k-th smallest value and the number of
+// inversions. Integer arithmetic, no 128-bit types or builtins (MSVC), no recursion, no global
+// state. Working memory is caller scratch. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

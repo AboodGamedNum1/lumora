@@ -1,6 +1,7 @@
-// Copies an 8-bit coverage bitmap (a rasterized glyph) into an 8-bit atlas buffer at a position chosen by core/shelfpack, and clears the
-// padding cells that core/shelfpack keeps free. Integer only: no floating point, no libm, no 128-bit types (MSVC), no allocation, no
-// global state. It does not draw, blend or convert pixels. Evidence label: unit tests only.
+// Copies an 8-bit coverage bitmap (a rasterized glyph) into an 8-bit atlas buffer at a position
+// chosen by core/shelfpack, and clears the padding cells that core/shelfpack keeps free. Integer
+// arithmetic, no 128-bit types (MSVC), no global state. It does not draw, blend or convert pixels.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

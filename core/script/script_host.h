@@ -1,13 +1,13 @@
-// Sandboxed Lua 5.4 host for the one scene callback of the M3S vertical slice (docs/scripting-slice.md).
-// This is a minimal pull-forward of M5: a single callback, no engine API beyond read-only settings.
+// Sandboxed Lua 5.4 host for the one scene callback of the M3S vertical slice
+// (docs/scripting-slice.md). This is a minimal pull-forward of M5: a single callback, no engine API
+// beyond read-only settings.
 //
-// Contract of a scene script:
-//   function on_parallax(x, y)   -- x, y: parallax input in [-1, 1] (device tilt or touch)
-//     return nx, ny              -- two finite numbers, clamped by the host to [-1, 1]
-//   end
-// The script runs in a fresh environment built from an allowlist (see script_host.cpp). The global `settings` is a
-// read-only view of the resolved setting values (bool, number, enum id string, color as a table with r, g, b, a).
-// Every call has an instruction budget, the whole state has a memory cap, and binary chunks are refused.
+// Contract of a scene script: function on_parallax(x, y) -- x, y: parallax input in [-1, 1] (device
+// tilt or touch) return nx, ny -- two finite numbers, clamped by the host to [-1, 1] end The script
+// runs in a fresh environment built from an allowlist (see script_host.cpp). The global `settings`
+// is a read-only view of the resolved setting values (bool, number, enum id string, color as a
+// table with r, g, b, a). Every call has an instruction budget, the whole state has a memory cap,
+// and binary chunks are refused.
 #pragma once
 #include <cstddef>
 #include <cstdint>

@@ -1,9 +1,10 @@
-// Frame pacing and render-scale control (docs/android-lifecycle.md sections 10.1, 10.4 and the thermal guard of
-// 10.1 item 3). Two pure parts: (1) the frame interval the loop paces to, from the user's frame cap, the measured
-// vsync period and battery saver; (2) a render-scale notch controller that steps down after a sustained frame-time
-// overrun (the fallback for devices that report no thermal status) or when the platform reports throttling.
-// Integer only: no clock reads, no floating point, no libm, no 128-bit types (MSVC). The recovery rule (stepping back
-// up) is provisional: the plan only specifies stepping down. Evidence label: unit tests only.
+// Frame pacing and render-scale control (docs/android-lifecycle.md sections 10.1, 10.4 and the
+// thermal guard of 10.1 item 3). Two pure parts: (1) the frame interval the loop paces to, from the
+// user's frame cap, the measured vsync period and battery saver; (2) a render-scale notch
+// controller that steps down after a sustained frame-time overrun (the fallback for devices that
+// report no thermal status) or when the platform reports throttling. Integer arithmetic: no clock
+// reads, no 128-bit types (MSVC). The recovery rule (stepping back up) is provisional: the plan
+// only specifies stepping down. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

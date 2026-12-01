@@ -1,9 +1,11 @@
-// Cycle counting with Burnside's lemma, modulo 998244353: the number of necklaces (rotations identified), bracelets (rotations and reflections
-// identified) and Lyndon words (primitive necklaces) of length n over an alphabet of k letters.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays beyond what the caller passes. Each function takes O(sqrt(n) + d(n) log n) steps or better (divisors of n by trial division
-// up to sqrt(n), and fast powers); a loop over every d up to n for the largest n is allowed only if it stays within a few million steps per call.
-// Evidence label: unit tests only.
+// Cycle counting with Burnside's lemma, modulo 998244353: the number of necklaces (rotations
+// identified), bracelets (rotations and reflections identified) and Lyndon words (primitive
+// necklaces) of length n over an alphabet of k letters. Integer arithmetic, no 128-bit types (no
+// __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state, no arrays
+// beyond what the caller passes. Each function takes O(sqrt(n) + d(n) log n) steps or better
+// (divisors of n by trial division up to sqrt(n), and fast powers); a loop over every d up to n for
+// the largest n is allowed only if it stays within a few million steps per call. Evidence label:
+// unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::necklace {

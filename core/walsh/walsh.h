@@ -1,8 +1,10 @@
-// Subset-lattice transforms of an array of 2^k residues modulo 998244353: the Walsh-Hadamard (xor) transform and its inverse, the subset zeta transform
-// and its inverse (Mobius), and the xor convolution of two arrays.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (working memory is the arrays themselves and the caller scratch named below). Every transform must take
-// O(k * 2^k) steps; a quadratic method is not acceptable for k = kMaxK. Evidence label: unit tests only.
+// Subset-lattice transforms of an array of 2^k residues modulo 998244353: the Walsh-Hadamard (xor)
+// transform and its inverse, the subset zeta transform and its inverse (Mobius), and the xor
+// convolution of two arrays. Integer arithmetic, no 128-bit types (no __int128, no compiler
+// builtins or intrinsics: MSVC), no recursion, no global state, no large automatic arrays (working
+// memory is the arrays themselves and the caller scratch named below). Every transform must take
+// O(k * 2^k) steps; a quadratic method is not acceptable for k = kMaxK. Evidence label: unit tests
+// only.
 #pragma once
 #include <cstdint>
 namespace lumora::walsh {

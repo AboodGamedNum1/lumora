@@ -1,5 +1,6 @@
-// Box-filter downscale of an 8-bit coverage image by a whole factor (smaller glyph bitmaps, mip levels of masks). Integer only: no floating
-// point, no libm, no 128-bit types (MSVC), no allocation, no global state. Evidence label: unit tests only.
+// Box-filter downscale of an 8-bit coverage image by a whole factor (smaller glyph bitmaps, mip
+// levels of masks). Integer arithmetic, no 128-bit types (MSVC), no global state. Evidence label:
+// unit tests only.
 #pragma once
 #include <cstdint>
 

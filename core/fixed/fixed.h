@@ -1,5 +1,6 @@
-// 16.16 fixed-point arithmetic with saturation, plus an exact integer square root. Pure integer: no floating point, no libm, no
-// 128-bit types (MSVC), no allocation, no global state. Every function is defined for every input. Evidence label: unit tests only.
+// 16.16 fixed-point arithmetic with saturation, plus an exact integer square root. Integer
+// arithmetic, no 128-bit types (MSVC), no global state. Every function is defined for every input.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 
@@ -37,7 +38,7 @@ Q16 div(Q16 a, Q16 b);
 // from zero, the sum saturated. t is not clamped, so values outside 0..kOne extrapolate.
 Q16 lerp(Q16 a, Q16 b, Q16 t);
 
-// floor(sqrt(v)) exact for every uint64_t (the result always fits 32 bits). No floating point and no libm.
+// floor(sqrt(v)) exact for every uint64_t (the result always fits 32 bits).
 std::uint32_t isqrt_u64(std::uint64_t v);
 
 // Square root of a Q16 value: 0 for a <= 0, otherwise isqrt_u64(uint64(a) << 16), which is floor(sqrt(a / 65536) * 65536).

@@ -1,8 +1,9 @@
 // 2-SAT: satisfiability of a conjunction of two-literal clauses, with a satisfying assignment.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion
-// (the implication graph can be 131072 nodes deep), no global state, no large automatic arrays (working memory is caller scratch). The number of steps
-// must be linear in n + m (for example strongly connected components); a slower method is not acceptable for the largest input. Evidence label:
-// unit tests only.
+// Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no
+// recursion (the implication graph can be 131072 nodes deep), no global state, no large automatic
+// arrays (working memory is caller scratch). The number of steps must be linear in n + m (for
+// example strongly connected components); a slower method is not acceptable for the largest input.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::twosat {

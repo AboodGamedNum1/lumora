@@ -1,5 +1,6 @@
-// Fixed-capacity byte FIFO (4096 bytes) for staging audio or log bytes between two stages on one thread. Pure integer: no floating point,
-// no libm, no 128-bit types (MSVC), no allocation, no global state, no locking. Evidence label: unit tests only.
+// Fixed-capacity byte FIFO (4096 bytes) for staging audio or log bytes between two stages on one
+// thread. Integer arithmetic, no 128-bit types (MSVC), no global state, no locking. Evidence label:
+// unit tests only.
 #pragma once
 #include <cstdint>
 

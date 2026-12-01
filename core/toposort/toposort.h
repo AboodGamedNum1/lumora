@@ -1,5 +1,6 @@
-// Deterministic topological order of a small directed graph given as an edge list. Pure integer: no floating point, no libm, no 128-bit types
-// or builtins (MSVC), no allocation, no recursion, no global state. All working memory is caller scratch. Evidence label: unit tests only.
+// Deterministic topological order of a small directed graph given as an edge list. Integer
+// arithmetic, no 128-bit types or builtins (MSVC), no recursion, no global state. All working
+// memory is caller scratch. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

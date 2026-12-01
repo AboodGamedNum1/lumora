@@ -1,5 +1,5 @@
-// Strict Base64 (RFC 4648 standard alphabet with padding) for small embedded blobs. Pure integer: no floating point, no libm, no
-// 128-bit types (MSVC), no allocation, no global state. Evidence label: unit tests only.
+// Strict Base64 (RFC 4648 standard alphabet with padding) for small embedded blobs. Integer
+// arithmetic, no 128-bit types (MSVC), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

@@ -1,9 +1,10 @@
-// The Josephus problem: n people stand in a circle numbered 0 .. n - 1; counting starts at person 0, every k-th person is removed, and counting continues
-// from the person after the one removed (so k = 1 removes 0, 1, 2, ... in order, and k = 2 with n = 5 removes 1, 3, 0, 4 and leaves 2).
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays. Every call takes O(n) steps or better (a loop over the circle sizes, one modulo per size); a method that simulates the circle
-// element by element, or any method quadratic in n, is not acceptable for n = kMaxN.
-// Evidence label: unit tests only.
+// The Josephus problem: n people stand in a circle numbered 0 .. n - 1; counting starts at person
+// 0, every k-th person is removed, and counting continues from the person after the one removed (so
+// k = 1 removes 0, 1, 2... in order, and k = 2 with n = 5 removes 1, 3, 0, 4 and leaves 2). Integer
+// arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no
+// recursion, no global state, no arrays. Every call takes O(n) steps or better (a loop over the
+// circle sizes, one modulo per size); a method that simulates the circle element by element, or any
+// method quadratic in n, is not acceptable for n = kMaxN. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::josephus {

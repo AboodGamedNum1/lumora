@@ -1,13 +1,18 @@
-// Ranking of derangements (permutations with no fixed point) of {0, ..., n - 1}, n at most 16, as u64 masks. The derangement p is stored with the value p(0) in the
-// most significant used nibble (bits 4n - 1 to 4n - 4) down to p(n - 1) in bits 3 to 0, four bits per value. So for n = 3 the two derangements 1, 2, 0 and 2, 0, 1 are the
-// masks 0x120 and 0x201. The derangements are ranked in lexicographic order of the value sequence p(0), p(1), ..., which is the numeric order of the masks: the derangements of n
-// elements get the ranks 0 to D_n - 1 with no gaps, D_n the n-th derangement number (D_0 = 1, D_1 = 0, D_2 = 1, D_3 = 2, D_4 = 9; D_16 = 7697064251745). The count function
-// also works for n up to 20 (D_20 = 895014631192902121 is the largest derangement number below 2^64; D_21 = 18795307255050944540 does not fit).
-// A mask is valid for n when it has no bit at position 4n or above (for n = 16 there is no such bit and nothing is shifted by 64), every value is below n, the values are all
-// different, and no value p(i) equals its position i. n = 0 has exactly one derangement, the empty one, mask 0. n = 1 has none: every mask is invalid for n = 1.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or
-// constexpr tables (a per-call local array is allowed). Cost: a few thousand elementary steps at most per call; a loop over all derangements or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of derangements (permutations with no fixed point) of {0..., n - 1}, n at most 16, as u64
+// masks. The derangement p is stored with the value p(0) in the most significant used nibble (bits
+// 4n - 1 to 4n - 4) down to p(n - 1) in bits 3 to 0, four bits per value. So for n = 3 the two
+// derangements 1, 2, 0 and 2, 0, 1 are the masks 0x120 and 0x201. The derangements are ranked in
+// lexicographic order of the value sequence p(0), p(1)..., which is the numeric order of the masks:
+// the derangements of n elements get the ranks 0 to D_n - 1 with no gaps, D_n the n-th derangement
+// number (D_0 = 1, D_1 = 0, D_2 = 1, D_3 = 2, D_4 = 9; D_16 = 7697064251745). The count function
+// also works for n up to 20 (D_20 = 895014631192902121 is the largest derangement number below
+// 2^64; D_21 = 18795307255050944540 does not fit). A mask is valid for n when it has no bit at
+// position 4n or above (for n = 16 there is no such bit and nothing is shifted by 64), every value
+// is below n, the values are all different, and no value p(i) equals its position i. n = 0 has
+// exactly one derangement, the empty one, mask 0. n = 1 has none: every mask is invalid for n = 1.
+// Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no
+// recursion, no global state. Cost: a few thousand elementary steps at most per call; a loop over
+// all derangements or all ranks is not acceptable. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::derange {

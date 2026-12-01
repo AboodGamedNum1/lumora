@@ -1,9 +1,9 @@
-// Lumora CPU polygon tessellation (scope U). Pure CPU, deterministic, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/tess/tess.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit where needed), no libm, no
-// floats, no unordered containers, no static mutable state, no heap allocation, no recursion, no pointer values in any decision.
-// Purpose: turning simple polygons (shape outlines, flattened glyphs and paths) into triangles for the 2D renderer. Evidence
-// label: software (CPU) only.
+// Lumora CPU polygon tessellation (scope U). Pure CPU, deterministic, no I/O, no threads. The
+// interface in this header is fixed; the contributor implements core/tess/tess.cpp only (plus tests
+// and docs). Results must be bit-identical on Linux, Windows and Android: integer arithmetic
+// (64-bit where needed), no unordered containers, no static mutable state, no recursion, no pointer
+// values in any decision. Purpose: turning simple polygons (shape outlines, flattened glyphs and
+// paths) into triangles for the 2D renderer. Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

@@ -1,8 +1,8 @@
-// Load-time resource budgets for a scene package (docs/security-model.md, "Resource limits": load-time budgets
-// for texture memory, script size, node count, audio size and duration, with graceful rejection). Pure function
-// on numbers the loader already read from validated headers: no decoding, no file system, no allocation beyond
-// the result. A package that exceeds a budget is rejected with a verdict and the offending item, never
-// partially loaded. Evidence label: unit tests only.
+// Load-time resource budgets for a scene package (docs/security-model.md, "Resource limits":
+// load-time budgets for texture memory, script size, node count, audio size and duration, with
+// graceful rejection). Pure function on numbers the loader already read from validated headers: no
+// decoding, no file system beyond the result. A package that exceeds a budget is rejected with a
+// verdict and the offending item, never partially loaded. Evidence label: unit tests only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

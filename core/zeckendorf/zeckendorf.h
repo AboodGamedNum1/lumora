@@ -1,8 +1,8 @@
-// Fibonacci numbers and Zeckendorf representations. F(0) = 0, F(1) = 1, F(k) = F(k - 1) + F(k - 2). Every positive integer is the sum of
-// Fibonacci numbers F(i) with i at least 2 and no two indices adjacent, in exactly one way (Zeckendorf's theorem); zero is the empty sum.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no tables of Fibonacci numbers (compute them). Every call takes O(93) steps or fewer.
-// Evidence label: unit tests only.
+// Fibonacci numbers and Zeckendorf representations. F(0) = 0, F(1) = 1, F(k) = F(k - 1) + F(k - 2).
+// Every positive integer is the sum of Fibonacci numbers F(i) with i at least 2 and no two indices
+// adjacent, in exactly one way (Zeckendorf's theorem); zero is the empty sum. Integer arithmetic,
+// no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global
+// state). Every call takes O(93) steps or fewer. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::zeckendorf {

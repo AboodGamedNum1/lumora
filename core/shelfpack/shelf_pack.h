@@ -1,6 +1,7 @@
-// Shelf allocator for glyph bitmaps in a fixed-size atlas: rectangles are placed left to right on horizontal shelves, shelves stack
-// downward. It places rectangles only (no pixels, no free of single rectangles, only a full reset). Integer only, no allocation, no
-// 128-bit types (MSVC). Evidence label: unit tests only.
+// Shelf allocator for glyph bitmaps in a fixed-size atlas: rectangles are placed left to right on
+// horizontal shelves, shelves stack downward. It places rectangles only (no pixels, no free of
+// single rectangles, only a full reset). Integer arithmetic, no 128-bit types (MSVC). Evidence label:
+// unit tests only.
 #pragma once
 #include <cstdint>
 

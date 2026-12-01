@@ -1,13 +1,20 @@
-// Ranking of the 231-avoiding permutations of {0, ..., n - 1} (the stack-sortable permutations), n at most 16, as u64 masks. A permutation p contains the pattern 231 when there are
-// positions i < j < k with p(k) < p(i) < p(j); it is 231-avoiding when it has no such triple. The permutation is stored with the value p(0) in the most significant used nibble
-// (bits 4n - 1 to 4n - 4) down to p(n - 1) in bits 3 to 0, four bits per value. So for n = 3 the five 231-avoiding permutations are the masks 0x012, 0x021, 0x102, 0x201, 0x210 (the
-// sixth permutation, 1, 2, 0 = 0x120, is the pattern 231 itself). They are ranked in lexicographic order of the value sequence p(0), p(1), ..., which is the numeric order of the masks:
-// the 231-avoiding permutations of n elements get the ranks 0 to K_n - 1 with no gaps, K_n the n-th Catalan number (K_0 = 1, K_1 = 1, K_2 = 2, K_3 = 5, K_4 = 14; K_16 = 35357670).
-// The count function also works for n up to 36 (K_36 = 11959798385860453492 is the largest Catalan number below 2^64; K_37 = 45950804324621742364 does not fit).
-// A mask is valid for n when it has no bit at position 4n or above (for n = 16 there is no such bit and nothing is shifted by 64), every value is below n, the values are all
-// different, and the permutation has no pattern 231. n = 0 has exactly one such permutation, the empty one, mask 0; n = 1 has exactly one, mask 0.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or
-// constexpr tables (a per-call local array is allowed). Cost: a few thousand elementary steps at most per call; a loop over all permutations or all ranks is not acceptable.
+// Ranking of the 231-avoiding permutations of {0..., n - 1} (the stack-sortable permutations), n at
+// most 16, as u64 masks. A permutation p contains the pattern 231 when there are positions i < j <
+// k with p(k) < p(i) < p(j); it is 231-avoiding when it has no such triple. The permutation is
+// stored with the value p(0) in the most significant used nibble (bits 4n - 1 to 4n - 4) down to
+// p(n - 1) in bits 3 to 0, four bits per value. So for n = 3 the five 231-avoiding permutations are
+// the masks 0x012, 0x021, 0x102, 0x201, 0x210 (the sixth permutation, 1, 2, 0 = 0x120, is the
+// pattern 231 itself). They are ranked in lexicographic order of the value sequence p(0), p(1)...,
+// which is the numeric order of the masks: the 231-avoiding permutations of n elements get the
+// ranks 0 to K_n - 1 with no gaps, K_n the n-th Catalan number (K_0 = 1, K_1 = 1, K_2 = 2, K_3 = 5,
+// K_4 = 14; K_16 = 35357670). The count function also works for n up to 36 (K_36 =
+// 11959798385860453492 is the largest Catalan number below 2^64; K_37 = 45950804324621742364 does
+// not fit). A mask is valid for n when it has no bit at position 4n or above (for n = 16 there is
+// no such bit and nothing is shifted by 64), every value is below n, the values are all different,
+// and the permutation has no pattern 231. n = 0 has exactly one such permutation, the empty one,
+// mask 0; n = 1 has exactly one, mask 0. Integer arithmetic, no 128-bit types (no __int128, no
+// compiler builtins or intrinsics: MSVC), no recursion, no global state. Cost: a few thousand
+// elementary steps at most per call; a loop over all permutations or all ranks is not acceptable.
 // Evidence label: unit tests only.
 #pragma once
 #include <cstdint>

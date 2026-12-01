@@ -1,7 +1,8 @@
-// Frame statistics and fps overlay text (docs/android-lifecycle.md section 10.1, the diagnostics fps overlay).
-// A fixed-size window of the most recent frame times, three statistics over it, and a formatter that writes the
-// overlay line into a caller buffer. Integer only: no clock reads, no floating point, no libm, no 128-bit types
-// (MSVC), no allocation, no standard I/O or formatting functions. Evidence label: unit tests only.
+// Frame statistics and fps overlay text (docs/android-lifecycle.md section 10.1, the diagnostics
+// fps overlay). A fixed-size window of the most recent frame times, three statistics over it, and a
+// formatter that writes the overlay line into a caller buffer. Integer arithmetic: no clock reads,
+// no 128-bit types (MSVC), no standard I/O or formatting functions. Evidence label: unit tests
+// only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

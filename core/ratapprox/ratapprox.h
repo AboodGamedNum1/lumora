@@ -1,6 +1,7 @@
-// Best rational approximations of an exact rational with a bounded denominator (Farey neighbours and the nearest fraction). Pure integer: no
-// floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state,
-// no scratch. Every loop must have a fixed bound. Evidence label: unit tests only.
+// Best rational approximations of an exact rational with a bounded denominator (Farey neighbours
+// and the nearest fraction). Integer arithmetic, no 128-bit types (no __int128, no compiler
+// builtins or intrinsics: MSVC), no recursion, no global state, no scratch. Every loop must have a
+// fixed bound. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::ratapprox {

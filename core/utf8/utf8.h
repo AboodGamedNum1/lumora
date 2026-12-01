@@ -1,5 +1,6 @@
-// Strict UTF-8 (RFC 3629, Unicode well-formed byte sequences) validation and single code point decode and encode. Pure integer: no
-// floating point, no libm, no 128-bit types (MSVC), no wide character types, no allocation, no global state. Evidence label: unit tests only.
+// Strict UTF-8 (RFC 3629, Unicode well-formed byte sequences) validation and single code point
+// decode and encode. Integer arithmetic, no 128-bit types (MSVC), no wide character types, no
+// global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

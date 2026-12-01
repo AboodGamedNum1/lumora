@@ -1,6 +1,7 @@
-// PCG32 pseudo random generator (PCG-XSH-RR 64/32, O'Neill) with an unbiased bounded draw and a jump-ahead, for deterministic effects that
-// must give the same numbers on Linux, Windows and Android. Pure integer: no floating point, no libm, no 128-bit types (MSVC), no
-// allocation, no global state, no clock. Evidence label: unit tests only.
+// PCG32 pseudo random generator (PCG-XSH-RR 64/32, O'Neill) with an unbiased bounded draw and a
+// jump-ahead, for deterministic effects that must give the same numbers on Linux, Windows and
+// Android. Integer arithmetic, no 128-bit types (MSVC), no global state, no clock. Evidence label:
+// unit tests only.
 #pragma once
 #include <cstdint>
 

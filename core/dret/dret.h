@@ -1,14 +1,23 @@
-// Ranking of the Dyck words of semilength n (n at most 24) with exactly d returns to the axis (d at most 24), as u64 masks: the words made of exactly d primitive components (ballot words). A word
-// of 2n characters is the mask whose most significant used bit (bit 2n - 1) is the first character and whose bit 0 is the last; the character '(' is the bit 0 and ')' is the bit 1 (the same layout
-// as core/dyck, core/hdyck and core/dpeak). A return is a position (1 to 2n) after which the prefix height is 0, so the last position is always a return and the word "()()()" has 3 returns. A mask is
-// valid for (n, d) when it has no bit at position 2n or above (tested only for 2n below 64), every prefix has at least as many '(' as ')', the final height is 0 and the word has exactly d returns.
-// n = 0 has exactly one valid mask, 0, and only for d = 0 (the empty word has no return). The valid masks are ranked in numeric order, which is the lexicographic order with '(' before ')': ranks 0
-// to R(n, d) - 1 with no gaps, R(n, d) the number of valid masks. R(n, d) is the ballot number d C(2n - d, n) / (2n - d) for n and d at least 1 and d at most n; it is 0 for d = 0 with n at least 1,
-// for d above n with n at least 1, and for n = 0 with d at least 1. The largest count for n at most 24 is R(24, 1) = R(24, 2) = 343059613650 (both equal to the Catalan number C_23). For n = 3 the counts for d = 0 to 3 are 0, 2, 2, 1, and the five words of n = 3 in rank order are 0x7, 0xB (d = 1), 0xD, 0x13 (d = 2) and 0x15 (d = 3).
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or constexpr tables
-// (a per-call local array is allowed, at most 300000 bytes in total). A shift by 64 or more is not allowed anywhere. Cost: a few tens of thousands of elementary steps at most per call; a loop over
-// all words or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of the Dyck words of semilength n (n at most 24) with exactly d returns to the axis (d at
+// most 24), as u64 masks: the words made of exactly d primitive components (ballot words). A word
+// of 2n characters is the mask whose most significant used bit (bit 2n - 1) is the first character
+// and whose bit 0 is the last; the character '(' is the bit 0 and ')' is the bit 1 (the same layout
+// as core/dyck, core/hdyck and core/dpeak). A return is a position (1 to 2n) after which the prefix
+// height is 0, so the last position is always a return and the word "()()()" has 3 returns. A mask
+// is valid for (n, d) when it has no bit at position 2n or above (tested only for 2n below 64),
+// every prefix has at least as many '(' as ')', the final height is 0 and the word has exactly d
+// returns. n = 0 has exactly one valid mask, 0, and only for d = 0 (the empty word has no return).
+// The valid masks are ranked in numeric order, which is the lexicographic order with '(' before
+// ')': ranks 0 to R(n, d) - 1 with no gaps, R(n, d) the number of valid masks. R(n, d) is the
+// ballot number d C(2n - d, n) / (2n - d) for n and d at least 1 and d at most n; it is 0 for d = 0
+// with n at least 1, for d above n with n at least 1, and for n = 0 with d at least 1. The largest
+// count for n at most 24 is R(24, 1) = R(24, 2) = 343059613650 (both equal to the Catalan number
+// C_23). For n = 3 the counts for d = 0 to 3 are 0, 2, 2, 1, and the five words of n = 3 in rank
+// order are 0x7, 0xB (d = 1), 0xD, 0x13 (d = 2) and 0x15 (d = 3). Integer arithmetic, no 128-bit
+// types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state. A
+// shift by 64 or more is not allowed anywhere. Cost: a few tens of thousands of elementary steps at
+// most per call; a loop over all words or all ranks is not acceptable. Evidence label: unit tests
+// only.
 #pragma once
 #include <cstdint>
 namespace lumora::dret {

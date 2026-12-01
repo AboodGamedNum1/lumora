@@ -1,15 +1,20 @@
-// Ranking of set partitions of {0, ..., n - 1}, n at most 15, as restricted growth strings stored in u64 masks. The block number of each element is a digit
-// a_0, a_1, ..., a_(n-1) with a_0 = 0 and a_i at most 1 plus the largest earlier digit (so the first element is in block 0 and a new block gets the next unused
-// number). Each digit takes four bits: the digit of element 0 sits in the most significant used nibble (bits 4n - 1 to 4n - 4) and the digit of element n - 1 in
-// bits 3 to 0. The string 0, 1, 2 for n = 3 is the mask 0x012, and the string 0, 1, 0, 1 for n = 4 is 0x0101. The strings are ranked in lexicographic order of
-// the digits, which is the numeric order of the masks: the partitions of n elements get the ranks 0 to B_n - 1 with no gaps, B_n the n-th Bell number (B_0 = 1;
-// B_15 = 1382958545). The count function also works for n up to 25 (B_25 = 4638590332229999353 is the largest Bell number below 2^64).
-// A mask is valid for n when it has no bit at position 4n or above (for n = 15 that is bit 60 and up; nothing is shifted by 64), a_0 = 0 and every digit is at
-// most 1 plus the largest digit before it (so every digit is below 15). n = 0 has one partition, the empty one, mask 0.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no static tables. Cost: at most a few thousand elementary steps per call (a per-call local table of completion counts is allowed, at most 26 by
-// 27 cells); a loop over all partitions or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of set partitions of {0..., n - 1}, n at most 15, as restricted growth strings stored in
+// u64 masks. The block number of each element is a digit a_0, a_1..., a_(n-1) with a_0 = 0 and a_i
+// at most 1 plus the largest earlier digit (so the first element is in block 0 and a new block gets
+// the next unused number). Each digit takes four bits: the digit of element 0 sits in the most
+// significant used nibble (bits 4n - 1 to 4n - 4) and the digit of element n - 1 in bits 3 to 0.
+// The string 0, 1, 2 for n = 3 is the mask 0x012, and the string 0, 1, 0, 1 for n = 4 is 0x0101.
+// The strings are ranked in lexicographic order of the digits, which is the numeric order of the
+// masks: the partitions of n elements get the ranks 0 to B_n - 1 with no gaps, B_n the n-th Bell
+// number (B_0 = 1; B_15 = 1382958545). The count function also works for n up to 25 (B_25 =
+// 4638590332229999353 is the largest Bell number below 2^64). A mask is valid for n when it has no
+// bit at position 4n or above (for n = 15 that is bit 60 and up; nothing is shifted by 64), a_0 = 0
+// and every digit is at most 1 plus the largest digit before it (so every digit is below 15). n = 0
+// has one partition, the empty one, mask 0. Integer arithmetic, no 128-bit types (no __int128, no
+// compiler builtins or intrinsics: MSVC), no recursion, no global state. Cost: at most a few
+// thousand elementary steps per call (a per-call local table of completion counts is allowed, at
+// most 26 by 27 cells); a loop over all partitions or all ranks is not acceptable. Evidence label:
+// unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::setpart {

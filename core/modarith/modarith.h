@@ -1,6 +1,7 @@
-// Modular arithmetic on 64-bit values with EXACT results for every modulus up to 2^64 - 1: multiplication, exponentiation, inverse and a
-// deterministic primality test. Pure integer: no floating point, no libm, and NO 128-bit types, no compiler builtins or intrinsics (MSVC has
-// none of them), no allocation, no recursion, no global state. Evidence label: unit tests only.
+// Modular arithmetic on 64-bit values with EXACT results for every modulus up to 2^64 - 1:
+// multiplication, exponentiation, inverse and a deterministic primality test. Integer arithmetic,
+// and NO 128-bit types, no compiler builtins or intrinsics (MSVC has none of them), no recursion,
+// no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

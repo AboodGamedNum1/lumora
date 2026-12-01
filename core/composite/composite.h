@@ -1,8 +1,9 @@
-// Lumora CPU compositing and blur (scope P). Pure CPU, deterministic, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/composite/composite.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit where needed), no libm, no
-// floats, no unordered containers, no pointer values in any decision. Purpose: the CPU reference for blend modes, mask
-// compositing (for example core/raster masks) and post-effect blur. Evidence label: software (CPU) only.
+// Lumora CPU compositing and blur (scope P). Pure CPU, deterministic, no I/O, no threads. The
+// interface in this header is fixed; the contributor implements core/composite/composite.cpp only
+// (plus tests and docs). Results must be bit-identical on Linux, Windows and Android: integer
+// arithmetic (64-bit where needed), no unordered containers, no pointer values in any decision.
+// Purpose: the CPU reference for blend modes, mask compositing (for example core/raster masks) and
+// post-effect blur. Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

@@ -1,12 +1,18 @@
-// Ranking of the integer partitions of n into exactly k parts, each part between 1 and m, written as a byte array parts[0], ..., parts[k - 1] with parts[0] >= parts[1] >= ... >= parts[k - 1]
-// (one byte per part, largest part first). Limits: n, k and m are at most 32, and m is at least 1. The partitions are ranked in lexicographic order of the part sequence (parts[0] first, smaller
-// first), ranks 0 to P(n, k, m) - 1 with no gaps. So the partitions of 4 into 2 parts, each at most 3, are [2 2] and [3 1] with the ranks 0 and 1 ([4 0] and [1 3] are not partitions in this
-// representation: a part 0, and parts that increase); the partitions of 10 into 4 parts, each at most 5, are [3 3 2 2], [3 3 3 1], [4 2 2 2], [4 3 2 1], [4 4 1 1], [5 2 2 1], [5 3 1 1] with the
-// ranks 0 to 6. k = 0 has exactly one partition, the empty one, when n = 0, and none when n is above 0. The count P(n, k, m) is the number of such sequences; for n, k and m up to 32 it is at most
-// 919 (reached at n = 32, k = 8, m = 32), so it fits a u32, and every count is returned as a u64.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or constexpr tables
-// (a per-call local array is allowed, at most 300000 bytes in total). Cost: a few tens of thousands of elementary steps at most per call; a loop over all partitions or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of the integer partitions of n into exactly k parts, each part between 1 and m, written
+// as a byte array parts[0]..., parts[k - 1] with parts[0] >= parts[1] >= ... >= parts[k - 1] (one
+// byte per part, largest part first). Limits: n, k and m are at most 32, and m is at least 1. The
+// partitions are ranked in lexicographic order of the part sequence (parts[0] first, smaller
+// first), ranks 0 to P(n, k, m) - 1 with no gaps. So the partitions of 4 into 2 parts, each at most
+// 3, are [2 2] and [3 1] with the ranks 0 and 1 ([4 0] and [1 3] are not partitions in this
+// representation: a part 0, and parts that increase); the partitions of 10 into 4 parts, each at
+// most 5, are [3 3 2 2], [3 3 3 1], [4 2 2 2], [4 3 2 1], [4 4 1 1], [5 2 2 1], [5 3 1 1] with the
+// ranks 0 to 6. k = 0 has exactly one partition, the empty one, when n = 0, and none when n is
+// above 0. The count P(n, k, m) is the number of such sequences; for n, k and m up to 32 it is at
+// most 919 (reached at n = 32, k = 8, m = 32), so it fits a u32, and every count is returned as a
+// u64. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics:
+// MSVC), no recursion, no global state. Cost: a few tens of thousands of elementary steps at most
+// per call; a loop over all partitions or all ranks is not acceptable. Evidence label: unit tests
+// only.
 #pragma once
 #include <cstdint>
 namespace lumora::ipart {

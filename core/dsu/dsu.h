@@ -1,6 +1,6 @@
-// Disjoint-set union (union-find) over the elements 0 .. n-1, stored in one caller array of 32-bit parents. Pure integer: no floating
-// point, no libm, no 128-bit types or builtins (MSVC), no allocation, no recursion (an iterative find is required, since chains can be
-// long), no global state. Evidence label: unit tests only.
+// Disjoint-set union (union-find) over the elements 0 .. n-1, stored in one caller array of 32-bit
+// parents. Integer arithmetic, no 128-bit types or builtins (MSVC), no recursion (an iterative find
+// is required, since chains can be long), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

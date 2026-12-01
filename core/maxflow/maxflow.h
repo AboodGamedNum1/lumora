@@ -1,7 +1,9 @@
-// Maximum flow in a directed graph with u32 edge capacities (value and the source side of the minimum cut), in caller storage. Pure integer: no
-// floating point, no libm, no 128-bit types, no compiler builtins or intrinsics (MSVC), no allocation, no recursion, no global state. The number
-// of steps must NOT depend on the capacity values (so a capacity of 4294967295 must not cost 4294967295 augmentations): use a method with a
-// polynomial worst case in nodes and edges, for example Dinic's or Edmonds-Karp. Evidence label: unit tests only.
+// Maximum flow in a directed graph with u32 edge capacities (value and the source side of the
+// minimum cut), in caller storage. Integer arithmetic, no 128-bit types, no compiler builtins or
+// intrinsics (MSVC), no recursion, no global state. The number of steps must NOT depend on the
+// capacity values (so a capacity of 4294967295 must not cost 4294967295 augmentations): use a
+// method with a polynomial worst case in nodes and edges, for example Dinic's or Edmonds-Karp.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::maxflow {

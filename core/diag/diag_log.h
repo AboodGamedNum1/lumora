@@ -1,7 +1,8 @@
-// Diagnostics log ring (docs/android-lifecycle.md section 10.1 item 3: every render-scale step is logged to the in-app diagnostics
-// screen). A fixed-size ring of the most recent 64 events, oldest overwritten first, with a counter of overwritten events. Integer
-// only: no clock reads (the caller supplies the timestamp), no floating point, no libm, no 128-bit types (MSVC), no allocation, no
-// text formatting. Evidence label: unit tests only.
+// Diagnostics log ring (docs/android-lifecycle.md section 10.1 item 3: every render-scale step is
+// logged to the in-app diagnostics screen). A fixed-size ring of the most recent 64 events, oldest
+// overwritten first, with a counter of overwritten events. Integer arithmetic: no clock reads (the
+// caller supplies the timestamp), no 128-bit types (MSVC), no text formatting. Evidence label: unit
+// tests only.
 #pragma once
 #include <cstdint>
 

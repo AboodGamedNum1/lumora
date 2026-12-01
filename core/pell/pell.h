@@ -1,9 +1,10 @@
-// Pell's equation: the smallest solution in positive integers of x^2 - d * y^2 = 1 for a non-square d, reported modulo 998244353, together with the
-// length of the period of the continued fraction of sqrt(d).
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays. Every call takes O(P) steps where P is the continued fraction period of sqrt(d), with O(1)
-// automatic memory; a search over y, or any method that builds the solution in big integers, is not acceptable for d = kMaxD.
-// Evidence label: unit tests only.
+// Pell's equation: the smallest solution in positive integers of x^2 - d * y^2 = 1 for a non-square
+// d, reported modulo 998244353, together with the length of the period of the continued fraction of
+// sqrt(d). Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics:
+// MSVC), no recursion, no global state, no arrays. Every call takes O(P) steps where P is the
+// continued fraction period of sqrt(d), with O(1) automatic memory; a search over y, or any method
+// that builds the solution in big integers, is not acceptable for d = kMaxD. Evidence label: unit
+// tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::pell {

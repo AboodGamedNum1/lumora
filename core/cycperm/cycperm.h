@@ -1,14 +1,20 @@
-// Ranking of cyclic permutations (permutations p of {0, ..., n - 1} that form one single cycle of length n: starting at 0 and following p, every element is visited before the
-// walk returns to 0), n at most 16, as u64 masks. The permutation p is stored with the value p(0) in the most significant used nibble (bits 4n - 1 to 4n - 4) down to p(n - 1) in
-// bits 3 to 0, four bits per value. So for n = 3 the two cyclic permutations 1, 2, 0 and 2, 0, 1 are the masks 0x120 and 0x201. The cyclic permutations are ranked in lexicographic
-// order of the value sequence p(0), p(1), ..., which is the numeric order of the masks: the cyclic permutations of n elements get the ranks 0 to C_n - 1 with no gaps, C_n their
-// number (C_0 = 1 (the empty permutation), C_1 = 1 (p(0) = 0 is a cycle of length 1), C_n = (n - 1)! for n at least 2; C_16 = 1307674368000). The count function also works for n up
-// to 21 (C_21 = 20! = 2432902008176640000 is the largest value below 2^64; C_22 = 21! does not fit).
-// A mask is valid for n when it has no bit at position 4n or above (for n = 16 there is no such bit and nothing is shifted by 64), every value is below n, the values are all
-// different, and p is one cycle of length n. n = 0 has exactly one cyclic permutation, the empty one, mask 0; n = 1 has exactly one, mask 0.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or
-// constexpr tables (a per-call local array is allowed). Cost: a few thousand elementary steps at most per call; a loop over all cyclic permutations or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of cyclic permutations (permutations p of {0..., n - 1} that form one single cycle of
+// length n: starting at 0 and following p, every element is visited before the walk returns to 0),
+// n at most 16, as u64 masks. The permutation p is stored with the value p(0) in the most
+// significant used nibble (bits 4n - 1 to 4n - 4) down to p(n - 1) in bits 3 to 0, four bits per
+// value. So for n = 3 the two cyclic permutations 1, 2, 0 and 2, 0, 1 are the masks 0x120 and
+// 0x201. The cyclic permutations are ranked in lexicographic order of the value sequence p(0),
+// p(1)..., which is the numeric order of the masks: the cyclic permutations of n elements get the
+// ranks 0 to C_n - 1 with no gaps, C_n their number (C_0 = 1 (the empty permutation), C_1 = 1 (p(0)
+// = 0 is a cycle of length 1), C_n = (n - 1)! for n at least 2; C_16 = 1307674368000). The count
+// function also works for n up to 21 (C_21 = 20! = 2432902008176640000 is the largest value below
+// 2^64; C_22 = 21! does not fit). A mask is valid for n when it has no bit at position 4n or above
+// (for n = 16 there is no such bit and nothing is shifted by 64), every value is below n, the
+// values are all different, and p is one cycle of length n. n = 0 has exactly one cyclic
+// permutation, the empty one, mask 0; n = 1 has exactly one, mask 0. Integer arithmetic, no 128-bit
+// types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state.
+// Cost: a few thousand elementary steps at most per call; a loop over all cyclic permutations or
+// all ranks is not acceptable. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::cycperm {

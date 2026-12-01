@@ -1,6 +1,7 @@
-// Arithmetic functions of one number: Euler's totient, the number of divisors, the sum of the divisors, the radical, and the prime-factor counts.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays, no sieve or table. A call takes O(sqrt(n)) steps (trial division) with O(1) automatic memory.
+// Arithmetic functions of one number: Euler's totient, the number of divisors, the sum of the
+// divisors, the radical, and the prime-factor counts. Integer arithmetic, no 128-bit types (no
+// __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state, no arrays, no
+// sieve or table. A call takes O(sqrt(n)) steps (trial division) with O(1) automatic memory.
 // Evidence label: unit tests only.
 #pragma once
 #include <cstdint>

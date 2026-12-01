@@ -1,8 +1,9 @@
-// Lucas sequences modulo m: U_n and V_n for any u64 index n, any i32 parameters P and Q, and any u32 modulus m above 0.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global
-// state, no arrays, no tables. A call takes O(log n) steps with O(1) automatic memory (doubling on the bits of n; the multiplication modulo m is a u64 product of
-// two residues below m, reduced at once, so nothing wraps for any u32 m); stepping n times is not acceptable for n near 2^64.
-// Evidence label: unit tests only.
+// Lucas sequences modulo m: U_n and V_n for any u64 index n, any i32 parameters P and Q, and any
+// u32 modulus m above 0. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or
+// intrinsics: MSVC), no recursion, no global state, no arrays. A call takes O(log n) steps with
+// O(1) automatic memory (doubling on the bits of n; the multiplication modulo m is a u64 product of
+// two residues below m, reduced at once, so nothing wraps for any u32 m); stepping n times is not
+// acceptable for n near 2^64. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::lucas {

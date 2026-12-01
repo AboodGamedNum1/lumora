@@ -1,6 +1,7 @@
-// Range add and range sum over an array of 64-bit values, in caller storage (a lazy segment tree or any method with the same results). Pure
-// integer: no floating point, no libm, no 128-bit types, no compiler builtins or intrinsics (MSVC), no allocation, no recursion, no global
-// state. Every operation has a worst case of O(log n): no linear method per update or query. Evidence label: unit tests only.
+// Range add and range sum over an array of 64-bit values, in caller storage (a lazy segment tree or
+// any method with the same results). Integer arithmetic, no 128-bit types, no compiler builtins or
+// intrinsics (MSVC), no recursion, no global state. Every operation has a worst case of O(log n):
+// no linear method per update or query. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::segtree {

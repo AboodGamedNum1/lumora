@@ -1,9 +1,9 @@
-// Representations as sums of squares: the number of ordered integer solutions (signs and order both count) of x^2 + y^2 = n and of
-// x^2 + y^2 + z^2 + w^2 = n, for every u32 n.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays. A call takes O(sqrt(n)) steps or better with O(1) automatic memory; counting solutions by looping over x and y or over
-// x, y, z is not acceptable for n = kMaxN.
-// Evidence label: unit tests only.
+// Representations as sums of squares: the number of ordered integer solutions (signs and order both
+// count) of x^2 + y^2 = n and of x^2 + y^2 + z^2 + w^2 = n, for every u32 n. Integer arithmetic, no
+// 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global
+// state, no arrays. A call takes O(sqrt(n)) steps or better with O(1) automatic memory; counting
+// solutions by looping over x and y or over x, y, z is not acceptable for n = kMaxN. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::sumsq {

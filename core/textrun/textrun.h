@@ -1,8 +1,9 @@
-// Lumora text run (scope AB, M4 text groundwork). Pure CPU, deterministic, no I/O, no threads, no floating point.
-// The interface in this header is fixed; the contributor implements core/textrun/textrun.cpp only (plus tests and docs).
-// It turns a UTF-8 string and a parsed TrueType font (core/ttf) into a list of glyph ids with pen positions, no kerning, no
-// shaping, no bidi: one glyph per code point, left to right. Integer arithmetic only (64-bit where needed), no libm, no heap
-// allocation, no recursion, no mutable statics, no constant division by zero or overflow (MSVC). Evidence label: unit tests only.
+// Lumora text run (scope AB, M4 text groundwork). Pure CPU, deterministic, no I/O, no threads. The
+// interface in this header is fixed; the contributor implements core/textrun/textrun.cpp only (plus
+// tests and docs). It turns a UTF-8 string and a parsed TrueType font (core/ttf) into a list of
+// glyph ids with pen positions, no kerning, no shaping, no bidi: one glyph per code point, left to
+// right. Integer arithmetic (64-bit where needed), no recursion, no mutable statics, no constant
+// division by zero or overflow (MSVC). Evidence label: unit tests only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

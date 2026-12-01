@@ -1,7 +1,7 @@
-// Lumora 2D transform and camera module (scope J). Pure CPU, deterministic, no I/O, no threads.
-// The interface in this header is fixed; the contributor implements core/xform/xform.cpp only.
-// Results must be bit-identical on Linux, Windows and Android: only + - * / sqrt, double internally,
-// FMA contraction off, no libm transcendentals (sin, cos, atan2 and similar must be own code).
+// Lumora 2D transform and camera module (scope J). Pure CPU, deterministic, no I/O, no threads. The
+// interface in this header is fixed; the contributor implements core/xform/xform.cpp only. Results
+// must be bit-identical on Linux, Windows and Android: only + - * / sqrt, double internally, FMA
+// contraction off transcendentals (sin, cos, atan2 and similar must be own code).
 #pragma once
 #include <cstddef>
 #include <cstdint>

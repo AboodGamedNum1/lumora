@@ -1,7 +1,8 @@
-// Floor sums: the exact sum over i = 0 .. n-1 of floor((a * i + b) / m), reported modulo 2^64 or modulo 998244353, for unsigned and for signed a and b.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays. Every function must take O(log m) steps (a Euclid-like reduction); a loop over i is not acceptable for the largest input.
-// Evidence label: unit tests only.
+// Floor sums: the exact sum over i = 0 .. n-1 of floor((a * i + b) / m), reported modulo 2^64 or
+// modulo 998244353, for unsigned and for signed a and b. Integer arithmetic, no 128-bit types (no
+// __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state, no arrays.
+// Every function must take O(log m) steps (a Euclid-like reduction); a loop over i is not
+// acceptable for the largest input. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::floorsum {

@@ -1,8 +1,9 @@
-// The Calkin-Wilf tree of positive fractions and Stern's diatomic sequence (fusc). Node 1 is 1/1; node i has the left child 2i with value a / (a + b)
-// and the right child 2i + 1 with value (a + b) / b, where a / b is the value of node i. Every positive fraction in lowest terms appears exactly once.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays. Every call takes O(64) steps or fewer; a loop over all nodes up to n is not acceptable.
-// Evidence label: unit tests only.
+// The Calkin-Wilf tree of positive fractions and Stern's diatomic sequence (fusc). Node 1 is 1/1;
+// node i has the left child 2i with value a / (a + b) and the right child 2i + 1 with value (a + b)
+// / b, where a / b is the value of node i. Every positive fraction in lowest terms appears exactly
+// once. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics:
+// MSVC), no recursion, no global state, no arrays. Every call takes O(64) steps or fewer; a loop
+// over all nodes up to n is not acceptable. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::calkinwilf {

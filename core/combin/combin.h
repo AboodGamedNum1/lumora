@@ -1,7 +1,8 @@
-// Exact combinatorial counts over u64: binomial coefficients, multiset counts, factorials and Catalan numbers. A result is the exact mathematical
-// value or the status Overflow; it is never wrapped or rounded. Pure integer: no floating point, no libm, no 128-bit types (no __int128, no
-// compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no scratch. Every loop must have a fixed bound. Evidence
-// label: unit tests only.
+// Exact combinatorial counts over u64: binomial coefficients, multiset counts, factorials and
+// Catalan numbers. A result is the exact mathematical value or the status Overflow; it is never
+// wrapped or rounded. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or
+// intrinsics: MSVC), no recursion, no global state, no scratch. Every loop must have a fixed bound.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::combin {

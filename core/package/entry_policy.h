@@ -1,6 +1,6 @@
-// Archive entry policy for .lumora packages (docs/security-model.md, "Archive defenses").
-// Pure functions on names and sizes. No ZIP library, no file system, no allocation limits
-// beyond std::string. The ZIP reader (later milestone) calls these before it touches an entry.
+// Archive entry policy for .lumora packages (docs/security-model.md, "Archive defenses"). Pure
+// functions on names and sizes. No ZIP library, no file system limits beyond std::string. The ZIP
+// reader (later milestone) calls these before it touches an entry.
 #pragma once
 #include <cstddef>
 #include <cstdint>

@@ -1,7 +1,10 @@
-// Binomial coefficient C(n, k) modulo a small prime p for ANY u64 n and k, by Lucas' theorem: C(n, k) = product over the base-p digits of C(n_i, k_i) mod p, and the product is 0 as soon as one
-// digit k_i exceeds n_i. k above n gives 0. p must be a prime with 2 <= p <= 2039 (the largest prime below 2048); any other p (0, 1, a composite, above 2039) is BadModulus.
-// Pure integer: no floating point, no libm, no 128-bit types, no compiler builtins, no recursion, no global state, no heap. Per-call local arrays (at most 2 x 2039 u32) are allowed. A shift by 64 is not
-// allowed anywhere. Cost: at most 64 digit steps. Evidence label: unit tests only.
+// Binomial coefficient C(n, k) modulo a small prime p for ANY u64 n and k, by Lucas' theorem: C(n,
+// k) = product over the base-p digits of C(n_i, k_i) mod p, and the product is 0 as soon as one
+// digit k_i exceeds n_i. k above n gives 0. p must be a prime with 2 <= p <= 2039 (the largest
+// prime below 2048); any other p (0, 1, a composite, above 2039) is BadModulus. Integer arithmetic,
+// no 128-bit types, no compiler builtins, no recursion, no global state. Per-call local
+// arrays (at most 2 x 2039 u32) are allowed. A shift by 64 is not allowed anywhere. Cost: at most
+// 64 digit steps. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::binmodp {

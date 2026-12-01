@@ -1,6 +1,6 @@
-// Wallpaper offset filter (docs/android-lifecycle.md section 10.1: launcher offset and tilt feed the parallax input). A pure
-// integer smoothing step with a dead zone for one two-axis value in Q16 (65536 is 1.0). No clock reads, no floating point, no libm,
-// no 128-bit types (MSVC), no allocation. Evidence label: unit tests only.
+// Wallpaper offset filter (docs/android-lifecycle.md section 10.1: launcher offset and tilt feed
+// the parallax input). An integer smoothing step with a dead zone for one two-axis value in Q16
+// (65536 is 1.0). No clock reads, no 128-bit types (MSVC). Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

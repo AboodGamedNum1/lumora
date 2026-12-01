@@ -1,6 +1,6 @@
-// Set of disjoint half-open intervals [lo, hi) of 32-bit unsigned integers, stored in two caller arrays in one fully specified (canonical)
-// form. Pure integer: no floating point, no libm, no 128-bit types or builtins (MSVC), no allocation, no recursion, no global state.
-// Evidence label: unit tests only.
+// Set of disjoint half-open intervals [lo, hi) of 32-bit unsigned integers, stored in two caller
+// arrays in one fully specified (canonical) form. Integer arithmetic, no 128-bit types or builtins
+// (MSVC), no recursion, no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

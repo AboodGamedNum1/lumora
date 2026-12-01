@@ -1,5 +1,6 @@
-// Wildcard matching of byte strings: '?' and '*' patterns over raw bytes. Pure integer: no floating point, no libm, no 128-bit types or
-// builtins (MSVC), no allocation, no recursion, no global state, no scratch. Evidence label: unit tests only.
+// Wildcard matching of byte strings: '?' and '*' patterns over raw bytes. Integer arithmetic, no
+// 128-bit types or builtins (MSVC), no recursion, no global state, no scratch. Evidence label: unit
+// tests only.
 #pragma once
 #include <cstdint>
 

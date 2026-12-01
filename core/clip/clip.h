@@ -1,8 +1,9 @@
-// Lumora CPU clipping against an axis-aligned rectangle (scope V). Pure CPU, deterministic, no I/O, no threads, no floating point.
-// The interface in this header is fixed; the contributor implements core/clip/clip.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit where needed), no libm, no floats,
-// no heap allocation, no recursion, no static mutable state, no pointer values in any decision except the Overlap check.
-// Purpose: scissor and viewport clipping of lines, polylines and polygons for the 2D renderer. Evidence label: software (CPU) only.
+// Lumora CPU clipping against an axis-aligned rectangle (scope V). Pure CPU, deterministic, no I/O,
+// no threads. The interface in this header is fixed; the contributor implements core/clip/clip.cpp
+// only (plus tests and docs). Results must be bit-identical on Linux, Windows and Android: integer
+// arithmetic (64-bit where needed), no recursion, no static mutable state, no pointer values in any
+// decision except the Overlap check. Purpose: scissor and viewport clipping of lines, polylines and
+// polygons for the 2D renderer. Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

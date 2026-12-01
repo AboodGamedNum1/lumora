@@ -1,9 +1,10 @@
-// The Pisano period: the length of the period of the Fibonacci numbers modulo m (F(0) = 0, F(1) = 1, F(n + 2) = F(n + 1) + F(n)), that is the smallest n > 0
-// with F(n) = 0 and F(n + 1) = 1 modulo m.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays. A call takes O(sqrt(m) + (number of prime factors) * log m) steps or better, with O(1) automatic memory; walking the sequence
-// until it repeats (O(period) steps, the period can be 6 m) is not acceptable for m = kMaxM.
-// Evidence label: unit tests only.
+// The Pisano period: the length of the period of the Fibonacci numbers modulo m (F(0) = 0, F(1) =
+// 1, F(n + 2) = F(n + 1) + F(n)), that is the smallest n > 0 with F(n) = 0 and F(n + 1) = 1 modulo
+// m. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC),
+// no recursion, no global state, no arrays. A call takes O(sqrt(m) + (number of prime factors) *
+// log m) steps or better, with O(1) automatic memory; walking the sequence until it repeats
+// (O(period) steps, the period can be 6 m) is not acceptable for m = kMaxM. Evidence label: unit
+// tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::pisano {

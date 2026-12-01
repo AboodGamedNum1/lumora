@@ -1,5 +1,6 @@
-// CRC-32 (IEEE 802.3, as in zip and png) and Adler-32 (zlib) over byte ranges, with incremental use. Pure integer: no floating point, no
-// libm, no 128-bit types (MSVC), no allocation, no mutable global state (a constant table is allowed). Evidence label: unit tests only.
+// CRC-32 (IEEE 802.3, as in zip and png) and Adler-32 (zlib) over byte ranges, with incremental
+// use. Integer arithmetic, no 128-bit types (MSVC), no mutable global state (a constant table is
+// allowed). Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

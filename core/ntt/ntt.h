@@ -1,8 +1,9 @@
-// Number-theoretic convolution modulo the prime 998244353: the product of two polynomials with coefficients below that prime.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (working memory is caller scratch). The number of steps must be O(m log m) for the padded size m defined
-// below (for example an iterative radix-2 transform with the primitive root 3); a quadratic method is not acceptable for the largest input. Evidence
-// label: unit tests only.
+// Number-theoretic convolution modulo the prime 998244353: the product of two polynomials with
+// coefficients below that prime. Integer arithmetic, no 128-bit types (no __int128, no compiler
+// builtins or intrinsics: MSVC), no recursion, no global state, no large automatic arrays (working
+// memory is caller scratch). The number of steps must be O(m log m) for the padded size m defined
+// below (for example an iterative radix-2 transform with the primitive root 3); a quadratic method
+// is not acceptable for the largest input. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::ntt {

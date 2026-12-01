@@ -1,5 +1,6 @@
-// Range minimum queries over an array of 32-bit values with a sparse table kept in caller storage. Pure integer: no floating point, no libm,
-// no 128-bit types or builtins (MSVC), no allocation, no recursion, no global state. Evidence label: unit tests only.
+// Range minimum queries over an array of 32-bit values with a sparse table kept in caller storage.
+// Integer arithmetic, no 128-bit types or builtins (MSVC), no recursion, no global state. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 

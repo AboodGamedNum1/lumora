@@ -1,8 +1,9 @@
-// Lumora deterministic integer noise (scope Q). Pure CPU, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/noise/noise.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit where needed), no libm, no
-// floats, no unordered containers, no static mutable state, no pointer values in any decision. Purpose: procedural textures and
-// motion for wallpapers (clouds, aurora, water, grain), the CPU reference for later shader ports. Evidence label: software only.
+// Lumora deterministic integer noise (scope Q). Pure CPU, no I/O, no threads. The interface in this
+// header is fixed; the contributor implements core/noise/noise.cpp only (plus tests and docs).
+// Results must be bit-identical on Linux, Windows and Android: integer arithmetic (64-bit where
+// needed), no unordered containers, no static mutable state, no pointer values in any decision.
+// Purpose: procedural textures and motion for wallpapers (clouds, aurora, water, grain), the CPU
+// reference for later shader ports. Evidence label: software only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

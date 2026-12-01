@@ -1,5 +1,6 @@
-// LEB128 variable-length integers and zigzag mapping for compact binary streams (future save state and telemetry records). Pure integer:
-// no floating point, no libm, no 128-bit types (MSVC), no allocation, no global state. Evidence label: unit tests only.
+// LEB128 variable-length integers and zigzag mapping for compact binary streams (future save state
+// and telemetry records). Integer arithmetic, no 128-bit types (MSVC), no global state. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 

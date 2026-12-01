@@ -1,9 +1,9 @@
-// Lumora CPU Bezier flattener (scope X). Pure CPU, deterministic, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/flatten/flatten.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit where needed), no libm, no floats,
-// no heap allocation, no recursion, no static mutable state, no pointer values in any decision except the Overlap check.
-// Purpose: turn a quadratic or cubic Bezier curve into a polyline whose points feed core/stroke and core/tess. Evidence label:
-// software (CPU) only.
+// Lumora CPU Bezier flattener (scope X). Pure CPU, deterministic, no I/O, no threads. The interface
+// in this header is fixed; the contributor implements core/flatten/flatten.cpp only (plus tests and
+// docs). Results must be bit-identical on Linux, Windows and Android: integer arithmetic (64-bit
+// where needed), no recursion, no static mutable state, no pointer values in any decision except
+// the Overlap check. Purpose: turn a quadratic or cubic Bezier curve into a polyline whose points
+// feed core/stroke and core/tess. Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

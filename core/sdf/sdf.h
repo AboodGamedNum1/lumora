@@ -1,8 +1,9 @@
-// Lumora CPU signed distance fields (scope S). Pure CPU, deterministic, no I/O, no threads, no floating point at all.
-// The interface in this header is fixed; the contributor implements core/sdf/sdf.cpp only (plus tests and docs).
-// Results must be bit-identical on Linux, Windows and Android: integer arithmetic only (64-bit where needed), no libm, no
-// floats, no unordered containers, no static mutable state, no pointer values in any decision. Purpose: SDF textures for crisp
-// scalable text, shapes and UI from 8-bit masks (for example core/raster masks). Evidence label: software (CPU) only.
+// Lumora CPU signed distance fields (scope S). Pure CPU, deterministic, no I/O, no threads. The
+// interface in this header is fixed; the contributor implements core/sdf/sdf.cpp only (plus tests
+// and docs). Results must be bit-identical on Linux, Windows and Android: integer arithmetic
+// (64-bit where needed), no unordered containers, no static mutable state, no pointer values in any
+// decision. Purpose: SDF textures for crisp scalable text, shapes and UI from 8-bit masks (for
+// example core/raster masks). Evidence label: software (CPU) only.
 #pragma once
 #include <cstddef>
 #include <cstdint>

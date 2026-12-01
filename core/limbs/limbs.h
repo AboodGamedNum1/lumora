@@ -1,6 +1,6 @@
-// Arbitrary-length unsigned integers as little-endian arrays of 32-bit limbs: compare, add, subtract, multiply, divide by a 32-bit value.
-// Pure integer: no floating point, no libm, no 128-bit types or builtins (MSVC; use 64-bit intermediates), no allocation, no recursion, no
-// global state. Evidence label: unit tests only.
+// Arbitrary-length unsigned integers as little-endian arrays of 32-bit limbs: compare, add,
+// subtract, multiply, divide by a 32-bit value. Integer arithmetic, no 128-bit types or builtins
+// (MSVC; use 64-bit intermediates), no recursion, no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

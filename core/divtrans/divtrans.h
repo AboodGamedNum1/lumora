@@ -1,8 +1,10 @@
-// Divisor-lattice transforms modulo 998244353 on the integers 1 .. n: the divisor zeta transform, its inverse (the divisor Moebius transform) and the
-// Dirichlet convolution. An array of n entries is indexed by the integers 1 .. n through the position m - 1: a[m - 1] belongs to the integer m.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays beyond what the caller passes. The two transforms must take O(n log log n) steps (a pass per prime) or O(n log n) at worst;
-// the convolution must take O(n log n) steps (the harmonic sum over pairs d * e <= n), not O(n^2). Evidence label: unit tests only.
+// Divisor-lattice transforms modulo 998244353 on the integers 1 .. n: the divisor zeta transform,
+// its inverse (the divisor Moebius transform) and the Dirichlet convolution. An array of n entries
+// is indexed by the integers 1 .. n through the position m - 1: a[m - 1] belongs to the integer m.
+// Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no
+// recursion, no global state, no arrays beyond what the caller passes. The two transforms must take
+// O(n log log n) steps (a pass per prime) or O(n log n) at worst; the convolution must take O(n log
+// n) steps (the harmonic sum over pairs d * e <= n), not O(n^2). Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::divtrans {

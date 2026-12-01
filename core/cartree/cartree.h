@@ -1,8 +1,8 @@
-// Cartesian tree of a u32 array (min-heap on the values, in-order equals the array order), built in linear time.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no scratch memory beyond the three caller output arrays (they may be used as working space while building, but their final contents
-// are exactly as specified below). The work is O(n) steps in total.
-// Evidence label: unit tests only.
+// Cartesian tree of a u32 array (min-heap on the values, in-order equals the array order), built in
+// linear time. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or
+// intrinsics: MSVC), no recursion, no global state, no scratch memory beyond the three caller
+// output arrays (they may be used as working space while building, but their final contents are
+// exactly as specified below). The work is O(n) steps in total. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::cartree {

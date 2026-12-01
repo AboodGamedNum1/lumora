@@ -1,5 +1,5 @@
-// LSB-first bit reading and writing over a caller buffer (compact binary records). Pure integer: no floating point, no libm, no 128-bit
-// types (MSVC), no allocation, no global state. Evidence label: unit tests only.
+// LSB-first bit reading and writing over a caller buffer (compact binary records). Integer
+// arithmetic, no 128-bit types (MSVC), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

@@ -1,8 +1,9 @@
-// Lumora 2D spatial grid (scope L): a deterministic broadphase for axis-aligned boxes. Pure CPU, no I/O, no threads.
-// The interface in this header is fixed; the contributor implements core/grid/grid.cpp only.
-// Results (including the order of every output list) must be identical on Linux, Windows and Android: integer
-// math and float comparisons only, no libm, no hashing of pointers, no unordered containers, no constant division
-// by zero or constant overflow (MSVC rejects those at compile time).
+// Lumora 2D spatial grid (scope L): a deterministic broadphase for axis-aligned boxes. Pure CPU, no
+// I/O, no threads. The interface in this header is fixed; the contributor implements
+// core/grid/grid.cpp only. Results (including the order of every output list) must be identical on
+// Linux, Windows and Android: integer math and float comparisons only, no hashing of pointers, no
+// unordered containers, no constant division by zero or constant overflow (MSVC rejects those at
+// compile time).
 #pragma once
 #include <cstddef>
 #include <cstdint>

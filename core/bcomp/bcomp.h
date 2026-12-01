@@ -1,10 +1,15 @@
-// Ranking of the bounded compositions: the sequences of k parts, each part between 1 and m, with the sum n, written as a byte array parts[0], ..., parts[k - 1] (one byte per part).
-// They are ranked in lexicographic order of the part sequence (parts[0] first). Limits: n, k and m are at most 64, and m is at least 1. So the compositions of 4 into 2 parts, each at
-// most 3, are (1, 3), (2, 2), (3, 1) with the ranks 0, 1, 2; the compositions of 6 into 3 parts, each at most 3, are (1, 2, 3), (1, 3, 2), (2, 1, 3), (2, 2, 2), (2, 3, 1), (3, 1, 2), (3, 2, 1)
-// with the ranks 0 to 6 (the sequences (1, 1, 4) and (4, 1, 1) are not allowed: a part above m). k = 0 has exactly one composition, the empty one, when n = 0, and none when n is above 0. The
-// count C(n, k, m) is the number of such sequences; it is at most C(63, 31) = 916312070471295267 for every n, k, m up to 64, so every count fits a u64.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or constexpr
-// tables (a per-call local array is allowed). Cost: a few tens of thousands of elementary steps at most per call; a loop over all compositions or all ranks is not acceptable.
+// Ranking of the bounded compositions: the sequences of k parts, each part between 1 and m, with
+// the sum n, written as a byte array parts[0]..., parts[k - 1] (one byte per part). They are ranked
+// in lexicographic order of the part sequence (parts[0] first). Limits: n, k and m are at most 64,
+// and m is at least 1. So the compositions of 4 into 2 parts, each at most 3, are (1, 3), (2, 2),
+// (3, 1) with the ranks 0, 1, 2; the compositions of 6 into 3 parts, each at most 3, are (1, 2, 3),
+// (1, 3, 2), (2, 1, 3), (2, 2, 2), (2, 3, 1), (3, 1, 2), (3, 2, 1) with the ranks 0 to 6 (the
+// sequences (1, 1, 4) and (4, 1, 1) are not allowed: a part above m). k = 0 has exactly one
+// composition, the empty one, when n = 0, and none when n is above 0. The count C(n, k, m) is the
+// number of such sequences; it is at most C(63, 31) = 916312070471295267 for every n, k, m up to
+// 64, so every count fits a u64. Integer arithmetic, no 128-bit types (no __int128, no compiler
+// builtins or intrinsics: MSVC), no recursion, no global state. Cost: a few tens of thousands of
+// elementary steps at most per call; a loop over all compositions or all ranks is not acceptable.
 // Evidence label: unit tests only.
 #pragma once
 #include <cstdint>

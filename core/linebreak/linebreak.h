@@ -1,6 +1,6 @@
-// Greedy line breaking over a run of glyph advances (the 24.8 pen advances that core/textrun produces). It decides only where lines
-// start; it does not measure, shape, hyphenate or reorder. Integer only: no floating point, no libm, no 128-bit types (MSVC), no
-// allocation, no global state. Evidence label: unit tests only.
+// Greedy line breaking over a run of glyph advances (the 24.8 pen advances that core/textrun
+// produces). It decides only where lines start; it does not measure, shape, hyphenate or reorder.
+// Integer arithmetic, no 128-bit types (MSVC), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

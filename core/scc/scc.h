@@ -1,6 +1,7 @@
-// Strongly connected components of a directed graph given as an edge list, in caller storage. Pure integer: no floating point, no libm, no
-// 128-bit types, no compiler builtins or intrinsics (MSVC), no allocation, no recursion (an explicit stack in scratch), no global state. The number
-// of steps must be linear in nodes plus edges (for example Tarjan's or Kosaraju's method, iterative). Evidence label: unit tests only.
+// Strongly connected components of a directed graph given as an edge list, in caller storage.
+// Integer arithmetic, no 128-bit types, no compiler builtins or intrinsics (MSVC), no recursion (an
+// explicit stack in scratch), no global state. The number of steps must be linear in nodes plus
+// edges (for example Tarjan's or Kosaraju's method, iterative). Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::scc {

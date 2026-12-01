@@ -1,9 +1,10 @@
-// Lumora bitmap text layout (scope N, M4 text groundwork). Pure CPU, deterministic, no I/O, no threads.
-// The interface in this header is fixed; the contributor implements core/textlayout/textlayout.cpp only.
-// It turns a UTF-8 string and a bitmap font description into positioned glyph quads that a renderer or the sprite
-// batcher can draw. Results must be identical on Linux, Windows and Android: arithmetic in 26.6-style integers
-// (see Fixed below), no floats in any layout decision, no unordered containers, no constant division by zero or
-// constant overflow (MSVC rejects those at compile time).
+// Lumora bitmap text layout (scope N, M4 text groundwork). Pure CPU, deterministic, no I/O, no
+// threads. The interface in this header is fixed; the contributor implements
+// core/textlayout/textlayout.cpp only. It turns a UTF-8 string and a bitmap font description into
+// positioned glyph quads that a renderer or the sprite batcher can draw. Results must be identical
+// on Linux, Windows and Android: arithmetic in 26.6-style integers (see Fixed below) in any layout
+// decision, no unordered containers, no constant division by zero or constant overflow (MSVC
+// rejects those at compile time).
 #pragma once
 #include <cstddef>
 #include <cstdint>

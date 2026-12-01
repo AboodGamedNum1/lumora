@@ -1,6 +1,8 @@
-// Exact rational numbers over 64-bit integers: construction, add, subtract, multiply, divide, compare, floor and ceiling. A result is either the
-// exact mathematical value in lowest terms or the status Overflow; it is never rounded or wrapped. Pure integer: no floating point, no libm, no
-// 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state. Evidence label: unit tests only.
+// Exact rational numbers over 64-bit integers: construction, add, subtract, multiply, divide,
+// compare, floor and ceiling. A result is either the exact mathematical value in lowest terms or
+// the status Overflow; it is never rounded or wrapped. Integer arithmetic, no 128-bit types (no
+// __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::ratio {

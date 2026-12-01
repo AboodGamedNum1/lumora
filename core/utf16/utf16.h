@@ -1,6 +1,6 @@
-// Strict UTF-16 (host-order 16-bit code units, no byte order mark handling): validation, code point count, single code point decode and
-// encode. Pure integer: no floating point, no libm, no 128-bit types (MSVC), no wide character types, no allocation, no global state.
-// Evidence label: unit tests only.
+// Strict UTF-16 (host-order 16-bit code units, no byte order mark handling): validation, code point
+// count, single code point decode and encode. Integer arithmetic, no 128-bit types (MSVC), no wide
+// character types, no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

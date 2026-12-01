@@ -1,6 +1,7 @@
-// Bridges and articulation points of an undirected graph given as an edge list, in caller storage. Pure integer: no floating point, no libm, no
-// 128-bit types, no compiler builtins or intrinsics (MSVC), no allocation, no recursion (explicit stacks in scratch), no global state. The number of
-// steps must be linear in nodes plus edges. Evidence label: unit tests only.
+// Bridges and articulation points of an undirected graph given as an edge list, in caller storage.
+// Integer arithmetic, no 128-bit types, no compiler builtins or intrinsics (MSVC), no recursion
+// (explicit stacks in scratch), no global state. The number of steps must be linear in nodes plus
+// edges. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::bridges {

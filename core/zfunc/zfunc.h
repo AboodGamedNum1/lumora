@@ -1,6 +1,7 @@
 // Prefix-function tools for a byte string: the Z array and the border (prefix function) array.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no scratch. The number of steps is linear in n. Evidence label: unit tests only.
+// Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no
+// recursion, no global state, no scratch. The number of steps is linear in n. Evidence label: unit
+// tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::zfunc {

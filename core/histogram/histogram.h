@@ -1,5 +1,6 @@
-// Histogram of an 8-bit image with percentile, mean and a contrast-stretch table (auto levels for wallpaper textures). Pure integer: no
-// floating point, no libm, no 128-bit types (MSVC), no allocation, no global state. Evidence label: unit tests only.
+// Histogram of an 8-bit image with percentile, mean and a contrast-stretch table (auto levels for
+// wallpaper textures). Integer arithmetic, no 128-bit types (MSVC), no global state. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 

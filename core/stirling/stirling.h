@@ -1,8 +1,9 @@
-// Stirling numbers and Bell numbers modulo 998244353: one full row of the Stirling numbers of the second kind, one full row of the unsigned Stirling
-// numbers of the first kind, and the Bell numbers B(0) .. B(n).
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (working memory is the output and the caller scratch named below). Each function takes O(n^2) steps.
-// Evidence label: unit tests only.
+// Stirling numbers and Bell numbers modulo 998244353: one full row of the Stirling numbers of the
+// second kind, one full row of the unsigned Stirling numbers of the first kind, and the Bell
+// numbers B(0) .. B(n). Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or
+// intrinsics: MSVC), no recursion, no global state, no large automatic arrays (working memory is
+// the output and the caller scratch named below). Each function takes O(n^2) steps. Evidence label:
+// unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::stirling {

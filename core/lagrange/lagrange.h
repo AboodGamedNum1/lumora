@@ -1,7 +1,8 @@
-// Lagrange interpolation modulo 998244353 at the nodes 0, 1, ..., n - 1: given y[i] = f(i) for the unique polynomial f of degree below n, the value f(x).
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays beyond the caller's y. Every call takes O(n log kMod) steps or better (extra memory O(1): no prefix-product table is allowed).
-// Evidence label: unit tests only.
+// Lagrange interpolation modulo 998244353 at the nodes 0, 1..., n - 1: given y[i] = f(i) for the
+// unique polynomial f of degree below n, the value f(x). Integer arithmetic, no 128-bit types (no
+// __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state, no arrays
+// beyond the caller's y. Every call takes O(n log kMod) steps or better (extra memory O(1): no
+// prefix-product table is allowed). Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::lagrange {

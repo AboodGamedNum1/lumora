@@ -1,12 +1,14 @@
-// Ranking of Dyck words (balanced parenthesis strings) of semilength n, n at most 32, stored as u64 bitmasks. A word of 2n characters is the mask whose
-// most significant used bit (bit 2n - 1) is the first character and whose bit 0 is the last; the character '(' is the bit 0 and ')' is the bit 1. So the
-// mask 0b000111 is "((()))" and 0b010101 is "()()()". The words are ranked in lexicographic order with '(' before ')', which is the numeric order of the
-// masks: the words of semilength n get the ranks 0 to C_n - 1 with no gaps, C_n the n-th Catalan number (the largest, C_32 = 55534064877048198, fits a u64).
-// A mask is valid when it has no bit at position 2n or above and every prefix has at least as many '(' as ')' and the totals are equal.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no static tables (compute the counts). Cost: O(n) steps per call plus the ballot counts (a few thousand elementary steps at most); a loop over
-// all words or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of Dyck words (balanced parenthesis strings) of semilength n, n at most 32, stored as u64
+// bitmasks. A word of 2n characters is the mask whose most significant used bit (bit 2n - 1) is the
+// first character and whose bit 0 is the last; the character '(' is the bit 0 and ')' is the bit 1.
+// So the mask 0b000111 is "((()))" and 0b010101 is "()()()". The words are ranked in lexicographic
+// order with '(' before ')', which is the numeric order of the masks: the words of semilength n get
+// the ranks 0 to C_n - 1 with no gaps, C_n the n-th Catalan number (the largest, C_32 =
+// 55534064877048198, fits a u64). A mask is valid when it has no bit at position 2n or above and
+// every prefix has at least as many '(' as ')' and the totals are equal. Integer arithmetic, no
+// 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global
+// state. Cost: O(n) steps per call plus the ballot counts (a few thousand elementary steps at
+// most); a loop over all words or all ranks is not acceptable. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::dyck {

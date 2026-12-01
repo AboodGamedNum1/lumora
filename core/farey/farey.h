@@ -1,8 +1,9 @@
-// Neighbours in the Farey sequence F_n: the reduced fractions a / b with 0 <= a <= b <= n in increasing order, for any u32 order n above 0.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global
-// state, no arrays, no tables. A call takes O(log n) steps with O(1) automatic memory (an extended gcd step on a / b); walking the sequence term by term, or
-// searching all denominators up to n, is not acceptable for n near 2^32.
-// Evidence label: unit tests only.
+// Neighbours in the Farey sequence F_n: the reduced fractions a / b with 0 <= a <= b <= n in
+// increasing order, for any u32 order n above 0. Integer arithmetic, no 128-bit types (no __int128,
+// no compiler builtins or intrinsics: MSVC), no recursion, no global state, no arrays. A call takes
+// O(log n) steps with O(1) automatic memory (an extended gcd step on a / b); walking the sequence
+// term by term, or searching all denominators up to n, is not acceptable for n near 2^32. Evidence
+// label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::farey {

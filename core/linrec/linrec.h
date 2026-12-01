@@ -1,7 +1,8 @@
-// Linear recurrences modulo the prime 998244353: the n-th term by polynomial exponentiation, and the shortest recurrence of a sequence by the
-// Berlekamp-Massey method.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (working memory is caller scratch). Evidence label: unit tests only.
+// Linear recurrences modulo the prime 998244353: the n-th term by polynomial exponentiation, and
+// the shortest recurrence of a sequence by the Berlekamp-Massey method. Integer arithmetic, no
+// 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global
+// state, no large automatic arrays (working memory is caller scratch). Evidence label: unit tests
+// only.
 #pragma once
 #include <cstdint>
 namespace lumora::linrec {

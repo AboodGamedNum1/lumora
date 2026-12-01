@@ -1,14 +1,18 @@
-// Ranking of Motzkin words of length n, n at most 32, stored as u64 bitmasks. A Motzkin word is a string over three characters U (step up), F (flat step)
-// and D (step down) whose running height (U adds 1, D subtracts 1, F adds 0) never goes below 0 and ends at 0. A word of n characters is the mask in which
-// each character takes two bits: U is 0b00, F is 0b01, D is 0b10 (0b11 is not a character). The first character sits in the most significant used pair
-// (bits 2n - 1 and 2n - 2) and the last character in bits 1 and 0. So for n = 4 the mask 0b00001010 is "UUDD" (value 10) and 0b01010101 is "FFFF" (value 85).
-// The words are ranked in lexicographic order with U before F before D, which is the numeric order of the masks: the words of length n get the ranks 0 to
-// M_n - 1 with no gaps, M_n the n-th Motzkin number (M_32 = 13933569346707 fits a u64 with room to spare).
-// A mask is valid for n when it has no bit at position 2n or above, no pair equals 0b11, every prefix height is at least 0 and the final height is 0.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no static tables (compute the counts). Cost: a few thousand elementary steps at most per call (counts of walks from a height, which you
-// may compute with an O(n^2) array on the stack or any other bounded method); a loop over all words or all ranks is not acceptable.
-// Evidence label: unit tests only.
+// Ranking of Motzkin words of length n, n at most 32, stored as u64 bitmasks. A Motzkin word is a
+// string over three characters U (step up), F (flat step) and D (step down) whose running height (U
+// adds 1, D subtracts 1, F adds 0) never goes below 0 and ends at 0. A word of n characters is the
+// mask in which each character takes two bits: U is 0b00, F is 0b01, D is 0b10 (0b11 is not a
+// character). The first character sits in the most significant used pair (bits 2n - 1 and 2n - 2)
+// and the last character in bits 1 and 0. So for n = 4 the mask 0b00001010 is "UUDD" (value 10) and
+// 0b01010101 is "FFFF" (value 85). The words are ranked in lexicographic order with U before F
+// before D, which is the numeric order of the masks: the words of length n get the ranks 0 to M_n -
+// 1 with no gaps, M_n the n-th Motzkin number (M_32 = 13933569346707 fits a u64 with room to
+// spare). A mask is valid for n when it has no bit at position 2n or above, no pair equals 0b11,
+// every prefix height is at least 0 and the final height is 0. Integer arithmetic, no 128-bit types
+// (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state. Cost: a
+// few thousand elementary steps at most per call (counts of walks from a height, which you may
+// compute with an O(n^2) array on the stack or any other bounded method); a loop over all words or
+// all ranks is not acceptable. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::motzkin {

@@ -1,6 +1,8 @@
-// Queries on a rooted forest given as a parent array: depth, subtree size, lowest common ancestor and the longest path. In caller storage. Pure
-// integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion (explicit
-// loops over caller scratch), no global state. The number of steps must be polynomial in the sizes. Evidence label: unit tests only.
+// Queries on a rooted forest given as a parent array: depth, subtree size, lowest common ancestor
+// and the longest path. In caller storage. Integer arithmetic, no 128-bit types (no __int128, no
+// compiler builtins or intrinsics: MSVC), no recursion (explicit loops over caller scratch), no
+// global state. The number of steps must be polynomial in the sizes. Evidence label: unit tests
+// only.
 #pragma once
 #include <cstdint>
 namespace lumora::treeq {

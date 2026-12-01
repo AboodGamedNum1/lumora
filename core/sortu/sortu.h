@@ -1,5 +1,6 @@
-// Radix sort of 32-bit keys (alone or with 32-bit payload values) using caller scratch, and a sortedness check. Pure integer: no floating
-// point, no libm, no 128-bit types or builtins (MSVC), no allocation, no recursion, no global state. Evidence label: unit tests only.
+// Radix sort of 32-bit keys (alone or with 32-bit payload values) using caller scratch, and a
+// sortedness check. Integer arithmetic, no 128-bit types or builtins (MSVC), no recursion, no
+// global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

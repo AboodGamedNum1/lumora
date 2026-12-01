@@ -1,12 +1,16 @@
-// Gray codes over u64: the binary reflected Gray code of a u64, and the k-ary reflected Gray code of n digits (base k from 2 to 16, n from 1 to 16) with the
-// digits packed four bits each into a u64 (digit i is bits 4i to 4i + 3; digit n - 1 is the most significant and is the slowest changing). In the reflected
-// code the ranks 0 to k^n - 1 give codes in which two consecutive codes differ in exactly one digit, by exactly 1 (not modulo k); the code of rank 0 is all zero
-// digits. For k = 2 it is the usual binary reflected code, written one bit per nibble. The reflected code of n digits is built from the one of n - 1 digits: the top digit d
-// runs 0 to k - 1 and the lower digits follow the (n - 1)-digit sequence forward when d is even and backward when d is odd, so with k = 3, n = 2 the order is
-// 0x00 0x01 0x02 0x12 0x11 0x10 0x20 0x21 0x22 and with k = 4, n = 2 it starts 0x00 0x01 0x02 0x03 0x13 0x12 0x11 0x10 0x20 and ends ... 0x30.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global
-// state, no static tables, no arrays. Cost: O(n) steps per call for the k-ary functions (a loop over all ranks or codes is not acceptable), O(64) for the binary ones.
-// Evidence label: unit tests only.
+// Gray codes over u64: the binary reflected Gray code of a u64, and the k-ary reflected Gray code
+// of n digits (base k from 2 to 16, n from 1 to 16) with the digits packed four bits each into a
+// u64 (digit i is bits 4i to 4i + 3; digit n - 1 is the most significant and is the slowest
+// changing). In the reflected code the ranks 0 to k^n - 1 give codes in which two consecutive codes
+// differ in exactly one digit, by exactly 1 (not modulo k); the code of rank 0 is all zero digits.
+// For k = 2 it is the usual binary reflected code, written one bit per nibble. The reflected code
+// of n digits is built from the one of n - 1 digits: the top digit d runs 0 to k - 1 and the lower
+// digits follow the (n - 1)-digit sequence forward when d is even and backward when d is odd, so
+// with k = 3, n = 2 the order is 0x00 0x01 0x02 0x12 0x11 0x10 0x20 0x21 0x22 and with k = 4, n = 2
+// it starts 0x00 0x01 0x02 0x03 0x13 0x12 0x11 0x10 0x20 and ends ... 0x30. Integer arithmetic, no
+// 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global
+// state, no arrays. Cost: O(n) steps per call for the k-ary functions (a loop over all ranks or
+// codes is not acceptable), O(64) for the binary ones. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::graycode {

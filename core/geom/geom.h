@@ -1,7 +1,7 @@
-// Lumora 2D polygon geometry module (scope I). Pure CPU, deterministic, no I/O, no threads.
-// The interface in this header is fixed; the contributor implements core/geom/geom.cpp only.
-// Results must be bit-identical on Linux, Windows and Android: only + - * / sqrt, double internally,
-// FMA contraction off, no libm transcendentals. Orientation tests must be exact (see orient below).
+// Lumora 2D polygon geometry module (scope I). Pure CPU, deterministic, no I/O, no threads. The
+// interface in this header is fixed; the contributor implements core/geom/geom.cpp only. Results
+// must be bit-identical on Linux, Windows and Android: only + - * / sqrt, double internally, FMA
+// contraction off transcendentals. Orientation tests must be exact (see orient below).
 #pragma once
 #include <cstddef>
 #include <cstdint>

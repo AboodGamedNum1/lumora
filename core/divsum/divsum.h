@@ -1,8 +1,8 @@
-// Divisor summatory functions: the total number of divisors and the total of the divisors of all integers from 1 to n.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no arrays. A call takes O(sqrt(n)) steps (the hyperbola method) with O(1) automatic memory; a loop over all k up to n, or a sieve, is not
-// acceptable for n = kMaxN.
-// Evidence label: unit tests only.
+// Divisor summatory functions: the total number of divisors and the total of the divisors of all
+// integers from 1 to n. Integer arithmetic, no 128-bit types (no __int128, no compiler builtins or
+// intrinsics: MSVC), no recursion, no global state, no arrays. A call takes O(sqrt(n)) steps (the
+// hyperbola method) with O(1) automatic memory; a loop over all k up to n, or a sieve, is not
+// acceptable for n = kMaxN. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::divsum {

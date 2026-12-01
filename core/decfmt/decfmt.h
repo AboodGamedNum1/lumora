@@ -1,6 +1,6 @@
-// Decimal text for 64-bit integers: format into a caller buffer, strict parse from bytes. Pure integer: no floating point, no libm, no
-// printf family, no strtol family, no 128-bit types or builtins (MSVC), no allocation, no recursion, no global state. Evidence label: unit
-// tests only.
+// Decimal text for 64-bit integers: format into a caller buffer, strict parse from bytes. Integer
+// arithmetic, no printf family, no strtol family, no 128-bit types or builtins (MSVC), no
+// recursion, no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

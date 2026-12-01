@@ -1,5 +1,6 @@
-// SHA-256 and the checksums.txt file of a .lumora package (docs/format.md).
-// Format: one "<64 lowercase hex>  <package-relative path>" line per file. Verification happens before any content is used.
+// SHA-256 and the checksums.txt file of a .lumora package (docs/format.md). Format: one "<64
+// lowercase hex> <package-relative path>" line per file. Verification happens before any content is
+// used.
 #pragma once
 #include <array>
 #include <cstddef>

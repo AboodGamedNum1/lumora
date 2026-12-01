@@ -1,14 +1,20 @@
-// Ranking of the height-bounded Dyck words of semilength n (n at most 32) and maximum height h (h at most 32, h = 0 allowed), as u64 masks. A word of 2n characters is the mask whose most
-// significant used bit (bit 2n - 1) is the first character and whose bit 0 is the last; the character '(' is the bit 0 and ')' is the bit 1 (the same layout as core/dyck). The height of a
-// prefix is the number of '(' minus the number of ')'. A mask is valid for (n, h) when it has no bit at position 2n or above (tested only for 2n below 64: for n = 32 there is no such bit and
-// nothing is shifted by 64), every prefix has a height of at least 0, no prefix has a height above h, and the final height is 0. n = 0 has exactly one valid mask, 0 (for every h). The valid masks
-// are ranked in numeric order, which is the lexicographic order with '(' before ')': ranks 0 to D(n, h) - 1 with no gaps, D(n, h) the number of valid masks. For h at least n this is the Catalan
-// number C_n (the largest, C_32 = 55534064877048198, fits a u64); for h = 1 it is 1 (only "()()...()") when n is at least 1; for h = 0 it is 0 when n is at least 1. So for n = 3 and h = 2 the four
-// valid masks in rank order are 0xB, 0xD, 0x13, 0x15 (the words (()()), (())(), ()(()), ()()()), the fifth Dyck word ((())) = 0x7 has height 3.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or constexpr
-// tables (a per-call local array is allowed). A shift by 64 or more is not allowed anywhere. Cost: a few thousand elementary steps at most per call; a loop over all words or all ranks is not
-// acceptable.
-// Evidence label: unit tests only.
+// Ranking of the height-bounded Dyck words of semilength n (n at most 32) and maximum height h (h
+// at most 32, h = 0 allowed), as u64 masks. A word of 2n characters is the mask whose most
+// significant used bit (bit 2n - 1) is the first character and whose bit 0 is the last; the
+// character '(' is the bit 0 and ')' is the bit 1 (the same layout as core/dyck). The height of a
+// prefix is the number of '(' minus the number of ')'. A mask is valid for (n, h) when it has no
+// bit at position 2n or above (tested only for 2n below 64: for n = 32 there is no such bit and
+// nothing is shifted by 64), every prefix has a height of at least 0, no prefix has a height above
+// h, and the final height is 0. n = 0 has exactly one valid mask, 0 (for every h). The valid masks
+// are ranked in numeric order, which is the lexicographic order with '(' before ')': ranks 0 to
+// D(n, h) - 1 with no gaps, D(n, h) the number of valid masks. For h at least n this is the Catalan
+// number C_n (the largest, C_32 = 55534064877048198, fits a u64); for h = 1 it is 1 (only
+// "()()...()") when n is at least 1; for h = 0 it is 0 when n is at least 1. So for n = 3 and h = 2
+// the four valid masks in rank order are 0xB, 0xD, 0x13, 0x15 (the words (()()), (())(), ()(()),
+// ()()()), the fifth Dyck word ((())) = 0x7 has height 3. Integer arithmetic, no 128-bit types (no
+// __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state. A shift by 64
+// or more is not allowed anywhere. Cost: a few thousand elementary steps at most per call; a loop
+// over all words or all ranks is not acceptable. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::hdyck {

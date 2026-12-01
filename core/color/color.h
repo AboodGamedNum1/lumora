@@ -1,8 +1,7 @@
-// Lumora color module (scope G). Pure CPU, deterministic, no I/O, no threads.
-// The interface in this header is fixed; the contributor implements core/color/color.cpp only.
-// All float math must give bit-identical results on Linux, Windows and Android:
-// no libm transcendental calls (pow, exp, log, cbrt); use own polynomial or
-// iterative code built from + - * / sqrt only, and disable FMA contraction.
+// Lumora color module (scope G). Pure CPU, deterministic, no I/O, no threads. The interface in this
+// header is fixed; the contributor implements core/color/color.cpp only. All float math must give
+// bit-identical results on Linux, Windows and Android transcendental calls (pow, exp, log, cbrt);
+// use own polynomial or iterative code built from + - * / sqrt only, and disable FMA contraction.
 #pragma once
 #include <cstddef>
 #include <cstdint>

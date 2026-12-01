@@ -1,8 +1,9 @@
-// Render gate (docs/android-lifecycle.md section 10.1 item 3: never render while known invisible, that is screen off,
-// surface destroyed or visibility reported false). A pure state machine over the three known facts. It decides when
-// the frame loop must start and stop; it does not read any platform state. Integer and bool only: no clock reads,
-// no floating point, no libm, no allocation. Evidence label: unit tests only.
-// Visibility is best-effort on Android (the plan says so): the gate only reflects what was reported to it.
+// Render gate (docs/android-lifecycle.md section 10.1 item 3: never render while known invisible,
+// that is screen off, surface destroyed or visibility reported false). A pure state machine over
+// the three known facts. It decides when the frame loop must start and stop; it does not read any
+// platform state. Integer and bool only: no clock reads. Evidence label: unit tests only.
+// Visibility is best-effort on Android (the plan says so): the gate only reflects what was reported
+// to it.
 #pragma once
 #include <cstdint>
 

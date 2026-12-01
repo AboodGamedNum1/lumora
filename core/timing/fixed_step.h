@@ -1,8 +1,9 @@
-// Fixed-timestep accumulator (docs/android-lifecycle.md, "Timing model"): physics and scene simulation run in
-// fixed steps, the frame delta is clamped after a pause, the number of catch-up steps per frame is capped (no
-// spiral of death), and rendering gets an interpolation factor between the last two simulation states. Pure
-// integer arithmetic on nanoseconds: no clock reads, no floating point, no libm, no 128-bit types (MSVC). The
-// caller reads the clock and passes deltas. Evidence label: unit tests only.
+// Fixed-timestep accumulator (docs/android-lifecycle.md, "Timing model"): physics and scene
+// simulation run in fixed steps, the frame delta is clamped after a pause, the number of catch-up
+// steps per frame is capped (no spiral of death), and rendering gets an interpolation factor
+// between the last two simulation states. Pure integer arithmetic on nanoseconds: no clock reads,
+// no 128-bit types (MSVC). The caller reads the clock and passes deltas. Evidence label: unit tests
+// only.
 #pragma once
 #include <cstdint>
 

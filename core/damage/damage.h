@@ -1,5 +1,5 @@
-// Damage set: up to 8 disjoint dirty rectangles for partial redraw, built on core/rect. Pure integer: no floating point, no libm, no
-// 128-bit types (MSVC), no allocation, no global state. Evidence label: unit tests only.
+// Damage set: up to 8 disjoint dirty rectangles for partial redraw, built on core/rect. Integer
+// arithmetic, no 128-bit types (MSVC), no global state. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 

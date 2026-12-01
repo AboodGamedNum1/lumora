@@ -1,7 +1,9 @@
-// Palindromes in a byte string: the palindrome radius at every center, the longest palindromic substring and the number of palindromic substrings.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (working memory is caller scratch). The number of steps must be linear in n (for example Manacher's algorithm); a quadratic method is not acceptable for the
-// largest input. Evidence label: unit tests only.
+// Palindromes in a byte string: the palindrome radius at every center, the longest palindromic
+// substring and the number of palindromic substrings. Integer arithmetic, no 128-bit types (no
+// __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state, no large
+// automatic arrays (working memory is caller scratch). The number of steps must be linear in n (for
+// example Manacher's algorithm); a quadratic method is not acceptable for the largest input.
+// Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::palin {

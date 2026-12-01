@@ -1,8 +1,9 @@
-// Monotonic stack and deque queries over an array of u32: nearest smaller neighbours, the largest rectangle under a histogram and the leftmost
-// minimum of every sliding window.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no
-// global state, no large automatic arrays (working memory is caller scratch). Every function must take O(n) steps (each element enters and leaves the
-// stack or deque at most once); a quadratic method is not acceptable for the largest input. Evidence label: unit tests only.
+// Monotonic stack and deque queries over an array of u32: nearest smaller neighbours, the largest
+// rectangle under a histogram and the leftmost minimum of every sliding window. Integer arithmetic,
+// no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global
+// state, no large automatic arrays (working memory is caller scratch). Every function must take
+// O(n) steps (each element enters and leaves the stack or deque at most once); a quadratic method
+// is not acceptable for the largest input. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::monostack {

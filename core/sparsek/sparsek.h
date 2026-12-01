@@ -1,13 +1,18 @@
-// Ranking of the k-element subsets of {0, ..., n - 1} whose chosen elements are at least g apart (n, k and g at most 64, g at least 1), as u64 masks: bit i of the mask is set when the element i is
-// chosen. A mask is valid for (n, k, g) when it has no bit at position n or above (tested only for n below 64: for n = 64 there is no such bit and nothing is shifted by 64), exactly k bits set,
-// and any two set bits at least g positions apart (g = 1 allows adjacent bits; for k below 2 the distance rule is empty). The valid masks are ranked in numeric order: ranks 0 to M(n, k, g) - 1 with no
-// gaps. For n = 5, k = 2, g = 2 the six valid masks in rank order are 0x5, 0x9, 0xA, 0x11, 0x12, 0x14; for n = 6, k = 3, g = 2 the four are 0x15, 0x25, 0x29, 0x2A; for n = 8, k = 3, g = 3 the four are
-// 0x49, 0x89, 0x91, 0x92. The count is M(n, k, g) = 1 for k = 0 (the empty set, mask 0, for every n and g); otherwise, with t = n - (k - 1)(g - 1), it is the binomial C(t, k) when t >= k and 0 when t < k
-// (t can be negative: the computation must not wrap). Every count fits a u64: the largest is M(64, 32, 1) = C(64, 32) = 1832624140942590534.
-// Pure integer: no floating point, no libm, no 128-bit types (no __int128, no compiler builtins or intrinsics: MSVC), no allocation, no recursion, no global state, no static or constexpr
-// tables (a per-call local array is allowed). A shift by 64 or more is not allowed anywhere. Cost: a few thousand elementary steps at most per call; a loop over all subsets or all ranks is not
-// acceptable.
-// Evidence label: unit tests only.
+// Ranking of the k-element subsets of {0..., n - 1} whose chosen elements are at least g apart (n,
+// k and g at most 64, g at least 1), as u64 masks: bit i of the mask is set when the element i is
+// chosen. A mask is valid for (n, k, g) when it has no bit at position n or above (tested only for
+// n below 64: for n = 64 there is no such bit and nothing is shifted by 64), exactly k bits set,
+// and any two set bits at least g positions apart (g = 1 allows adjacent bits; for k below 2 the
+// distance rule is empty). The valid masks are ranked in numeric order: ranks 0 to M(n, k, g) - 1
+// with no gaps. For n = 5, k = 2, g = 2 the six valid masks in rank order are 0x5, 0x9, 0xA, 0x11,
+// 0x12, 0x14; for n = 6, k = 3, g = 2 the four are 0x15, 0x25, 0x29, 0x2A; for n = 8, k = 3, g = 3
+// the four are 0x49, 0x89, 0x91, 0x92. The count is M(n, k, g) = 1 for k = 0 (the empty set, mask
+// 0, for every n and g); otherwise, with t = n - (k - 1)(g - 1), it is the binomial C(t, k) when t
+// >= k and 0 when t < k (t can be negative: the computation must not wrap). Every count fits a u64:
+// the largest is M(64, 32, 1) = C(64, 32) = 1832624140942590534. Integer arithmetic, no 128-bit
+// types (no __int128, no compiler builtins or intrinsics: MSVC), no recursion, no global state. A
+// shift by 64 or more is not allowed anywhere. Cost: a few thousand elementary steps at most per
+// call; a loop over all subsets or all ranks is not acceptable. Evidence label: unit tests only.
 #pragma once
 #include <cstdint>
 namespace lumora::sparsek {
