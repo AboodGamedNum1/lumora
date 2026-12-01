@@ -107,13 +107,15 @@ struct Container {
   // empty view, never a null dereference. The view is valid while the buffer is.
   std::span<const std::uint8_t> level_bytes(std::uint32_t level) const;
 
-  // One image of one level: one layer and one face, rows tightly packed. Ok for an uncompressed container only; a
-  // supercompressed level gives Unsupported, because its images exist only after inflation. An out of range level,
-  // layer or face gives BadLevelIndex and an empty view. Images run layer-major and face-minor, so image i of a level
-  // starts at i * image size with i = layer * faceCount + face, and faces within a layer are in the specification's
-  // +X, -X, +Y, -Y, +Z, -Z order.
+  // One image of one level: one layer and one face, rows tightly packed. Images run layer-major and face-minor, so
+  // image i of a level starts at i * image size with i = layer * faceCount + face, and faces within a layer are in the
+  // specification's +X, -X, +Y, -Y, +Z, -Z order.
   // Size: blocks_x = ceil(max(1, width >> level) / block_width), the same for y and z from height and depth, and the
   // image is blocks_x * blocks_y * blocks_z * bytes_per_block bytes.
+  // The index range is checked first, then the scheme, then the extent: an out of range level, layer or face gives
+  // BadLevelIndex with an empty view, even on a supercompressed container; a supercompressed level then gives
+  // Unsupported with an empty view, because its images exist only after inflation; and an image whose bytes would run
+  // past the level's length gives BadLevelIndex with an empty view.
   Status image_bytes(std::uint32_t level, std::uint32_t layer, std::uint32_t face,
                      std::span<const std::uint8_t>& out) const;
 };
@@ -128,7 +130,9 @@ struct ParseResult {
 // Checks run in this order and the first failure decides the status:
 //  1. size below kHeaderSize plus the level index of max(1, levelCount) entries -> TooSmall.
 //  2. the identifier -> BadMagic.
-//  3. Limits -> LimitExceeded.
+//  3. the limits that the header alone settles -> LimitExceeded: file size, descriptor size, key/value size, level
+//     count and layer count. The key/value entry count and key length limits are checked in step 7, where the entries
+//     are read, and give the same status.
 //  4. header fields -> BadHeader (a level count of 0 is read as 1 here, and the level index then has one entry); a
 //     scheme above kMaxScheme, or a non-zero global data length for a scheme without global data (none, Zstandard,
 //     ZLIB) -> Unsupported.
@@ -138,13 +142,18 @@ struct ParseResult {
 //  6. descriptor: a zero length (the descriptor is required, so there is no absent form), a total size outside the
 //     section or unequal to dfdByteLength, a block size outside the section, a first block that is not vendor 0 type 0
 //     (otherwise Unsupported), a block dimension below 1, bytes per block below 1 -> BadDfd.
-//  7. key/value entries: each entry length a multiple of 4, a terminated key inside the entry, the last entry ending
-//     at the section end -> BadKvd.
+//  7. key/value entries: each entry is a 4-byte length, then that many bytes of key and value, then 0 to 3 padding bytes
+//     that bring the next entry to a 4-byte boundary. The length covers the key, its NUL and the value, excludes the
+//     padding, and must be at least 2; the key ends at the first NUL and must not be empty; an entry that runs past the
+//     section, or a section that does not end exactly on an entry boundary -> BadKvd. The entry count and key length
+//     limits are checked here and give LimitExceeded. Padding byte values are not checked, and keys are not required to
+//     be sorted: they are exposed in file order.
 //  8. level index: level offsets aligned to lcm(bytes_per_block, 4) without supercompression and to 1 otherwise, every
 //     range inside the buffer, offsets descending as the index rises (the smallest level is first in the file) and the
 //     ranges not overlapping, a non-zero length, byteLength equal to uncompressedByteLength without supercompression, a
-//     zero uncompressedByteLength for BasisLZ, and uncompressedByteLength a multiple of faceCount * layerCount ->
-//     BadLevelIndex.
+//     zero uncompressedByteLength for BasisLZ, uncompressedByteLength a multiple of faceCount * layerCount, and,
+//     without supercompression, a length equal to the total image bytes of that level computed from the descriptor,
+//     the level dimensions, layerCount and faceCount -> BadLevelIndex.
 // A failure returns an empty container: no partial metadata and no views.
 ParseResult parse(const std::uint8_t* data, std::size_t size, const Limits& limits = {});
 
