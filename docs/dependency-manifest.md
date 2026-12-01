@@ -1,6 +1,8 @@
 # Dependency manifest (M0)
 
-Every direct dependency is pinned here with license, upstream and policy. A dependency is added only when the milestone that needs it starts. License rule: Apache-2.0 compatible only, no GPL or AGPL (see `docs/build-and-deps.md`, Section 14.1).
+Every direct dependency is pinned here with license, upstream and policy. License rule: Apache-2.0 compatible only, no GPL or AGPL (see `docs/build-and-deps.md`, Section 14.1).
+
+Adding a library is normal work. Take the maintained upstream, check the license against the rule, pin the version, tag or commit, fetch it with CMake FetchContent or the vcpkg manifest, add its row here in the same commit, and run CI. When a library replaces a hand-written module, the same pull request updates the module row in `PLAN.md` and says what was removed. Removing a dependency follows the same path in reverse: delete the row, delete the fetch, run CI.
 
 | Dependency | Pin | License | Upstream | How fetched | Used by | Platforms tested |
 |---|---|---|---|---|---|---|

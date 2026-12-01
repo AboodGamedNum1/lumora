@@ -10,7 +10,7 @@ Start with [README.md](README.md) (what Lumora is), [PLAN.md](PLAN.md) (what is 
 2. Create a branch in your fork, one topic per branch.
 3. Make small, focused commits with clear messages. One idea per commit.
 4. Open a pull request against `main`. Describe what changed, why, and which item of [PLAN.md](PLAN.md) it belongs to.
-5. CI must be green. A maintainer reviews the change against PLAN.md and the CI result before merge.
+5. Every required check must be green. A maintainer reviews the change against PLAN.md and the CI result before merge.
 6. Before starting a larger item, check PLAN.md and open pull requests so two people do not build the same thing. Say in the PR or an issue which item you take.
 
 Do not change repository settings, visibility, workflows' permissions or branch rules in a pull request.
@@ -40,6 +40,10 @@ You do not need to run Windows or Android locally. Pushing to your fork runs the
 - A change is not ready until all jobs are green. Do not skip or weaken a test to get green. Fix the cause.
 - Golden-image tests compare against a baseline under `tests/golden/<renderer>/`. A new baseline is taken from the CI artifact of a run, looked at by a person, and committed on purpose. Never overwrite a baseline just to make a diff pass. See [docs/golden-images.md](docs/golden-images.md).
 - Dependencies are pinned. A pin bump is its own commit and updates the manifest in the same commit.
+
+## Libraries
+
+Open-source libraries are the default here, not a last resort. If a maintained, cross-platform library does the job, use it instead of writing the code. Check the license first: Apache-2.0 compatible only, no GPL or AGPL, LGPL only dynamically linked. Pin the version or commit, fetch it with CMake FetchContent or the vcpkg manifest, and add its row to [docs/dependency-manifest.md](docs/dependency-manifest.md) in the same pull request. Replacing a hand-written module with a library is welcome; say in the PR what was removed and why the library is better. Writing a component by hand needs a reason in the same manifest: the library fails the license rule, does not build on Windows, Android and Linux, is unmaintained, or the code is product logic no library covers.
 
 ## Code style
 

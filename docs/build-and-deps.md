@@ -17,9 +17,18 @@
 
 ### 14.1 Library-first policy
 
-The owner permitted reusing open-source, cross-platform libraries wherever that saves building from scratch. Rule: **before writing any non-core component, the agent checks for a maintained open-source library and uses it unless it fails a criterion below; the reason for any "build it ourselves" is written in `docs/dependency-manifest.md`.**
+Rule (set by the project owner on 2026-12-01): **use a maintained open-source library wherever one fits the job.** A library is the default, not an exception; writing a component ourselves needs a recorded reason in `docs/dependency-manifest.md`. Existing hand-written modules may be replaced by a library, and the code restructured around it, whenever that is the better call; no extra approval or justification is needed beyond the license rule and pinning.
 
-Criteria (all must pass): (1) license compatible with Apache-2.0 distribution (MIT, BSD, zlib, Apache-2.0, MPL-2.0 file-level are fine; LGPL only dynamically linked and replaceable; GPL/AGPL never); (2) builds on every target the component needs (Android arm64, Windows x64, Linux x86_64) with CMake; (3) actively maintained, with a pinned version or commit; (4) acceptable size and startup cost on the Realme 6 for runtime code; (5) anything that parses untrusted scene data stays inside the Section 15 validation and fuzz coverage; (6) wrapped behind a thin interface where it touches the core, so a swap stays possible.
+What a library must pass:
+
+1. License compatible with Apache-2.0 distribution (MIT, BSD, zlib, Apache-2.0, MPL-2.0 file-level are fine; LGPL only dynamically linked and replaceable; GPL/AGPL never).
+2. Builds on every target the component needs (Android arm64, Windows x64, Linux x86_64) with CMake, or has a clean per-platform build.
+3. Actively maintained, with a pinned version or commit.
+4. Acceptable size and startup cost on the Realme 6 for runtime code.
+5. Anything that parses untrusted scene data stays inside the Section 15 validation and fuzz coverage.
+6. Wrapped behind a thin interface where it touches the core, so a swap stays possible.
+
+What is a recorded reason to write it ourselves: the library fails one of the six points above, or the code is product logic no library covers. Adding a dependency is normal work: choose the upstream, check the license, pin the version or commit, fetch it with CMake FetchContent or the vcpkg manifest, add the row to `docs/dependency-manifest.md` in the same commit, and run CI.
 
 What this changes in practice (candidates, each confirmed or rejected at the milestone that needs it):
 
