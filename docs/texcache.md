@@ -114,9 +114,10 @@ header or CMake changes. Replacement-allocator behavior was verified on the actu
 ordinary and aligned zero-size helper calls return freeable non-null pointers released
 with their matching helpers, an over-aligned helper request honors its alignment, a
 normal C++ over-aligned object new/delete and new[]/delete[] round trip exercises the
-aligned replacement operator pair with no manually invoked sized delete, and an armed
-aligned allocation throws std::bad_alloc (an unexpected returned pointer is freed with
-the matching form before the failed assertion, so a broken injector cannot leak). The
+aligned replacement operator pair with no manually invoked delete expression, and an
+armed aligned allocation throws std::bad_alloc (an unexpected returned pointer is freed
+with the matching helper xfree_al before the failed assertion, so a broken injector
+cannot leak). The
 MSVC branch was not compiled locally; it is a portability construction on the documented
 MSVC allocation contract and no MSVC result is claimed.
 
@@ -198,16 +199,16 @@ No survivor indicates an unchecked extent.
 ## Suite and timing
 
 10 test cases, 12,722 assertions, all passed. Measured on the sanitizer build (g++ 11.4,
--O1, ASan and UBSan, serial): total 2.06 s, worst case 0.66 s (limits: 10 s total, 5 s per
-case). Per-case times: E1 budget 0: 0.25 s; E1 budget 2: 0.53 s; E1 budget 4: 0.66 s;
-traces (per seed): 0.09 to 0.10 s; allocation failure safety: 0.32 s; header examples and
-precedence: 0.24 s; admission policy: 0.01 s; budget/pins/erase/clear/extremes: 0.01 s.
-A Release (-O2) ASan and UBSan configuration of the same suite measured 1.81 s total.
+-O1, ASan and UBSan, serial): total 2.90 s, worst case 0.82 s (limits: 10 s total, 5 s per
+case). Per-case times: E1 budget 0: 0.33 s; E1 budget 2: 0.67 s; E1 budget 4: 0.82 s;
+traces (per seed): 0.12 to 0.13 s; allocation failure safety: 0.60 s; header examples and
+precedence: 0.42 s; admission policy: 0.02 s; budget/pins/erase/clear/extremes: 0.02 s.
+A Release (-O2) ASan and UBSan configuration of the same suite measured 2.64 s total.
 
 Frozen files (md5):
 
 - core/texcache/texcache.cpp 38999303e28af4c02b6e316f227ebd6e
-- tests/texcache/texcache_tests.cpp 7c0bee4629951be65ddd68d24fdfaaa5
+- tests/texcache/texcache_tests.cpp 2f0b13aa09da270a2b31b8010da58034
 - tools/texcache_ref.py 57d529d470acac5934530d67a655e059
 
 ## Not run

@@ -789,9 +789,9 @@ TEST_CASE("texcache allocation failure safety", "[texcache]") {
     bool threw_al = false;
     try {
       void* pf = ::operator new(64, std::align_val_t(32));
-      // Broken injector returned a pointer: free it with the matching form before the
+      // Broken injector returned a pointer: free it with the matching helper before the
       // failed CHECK below, so the test cannot leak.
-      ::operator delete(pf, std::align_val_t(32));
+      xfree_al(pf);
     } catch (const std::bad_alloc&) {
       threw_al = true;
     }
