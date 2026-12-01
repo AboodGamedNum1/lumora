@@ -36,7 +36,7 @@ You do not need to run Windows or Android locally. Pushing to your fork runs the
 
 ## CI expectations
 
-- Every pull request runs: docs check, Linux build and tests (with ASan and UBSan), Windows build, tests and editor smoke test, Android build, and an API 29 emulator test.
+- Every pull request runs: docs check, a Linux build and test job, a separate Linux ASan/UBSan job, a Windows build with tests and the editor smoke test, an Android build, and an API 29 emulator test. The two Linux jobs are separate so a slow sanitizer run does not hold up the ordinary build.
 - A change is not ready until all jobs are green. Do not skip or weaken a test to get green. Fix the cause.
 - Golden-image tests compare against a baseline under `tests/golden/<renderer>/`. A new baseline is taken from the CI artifact of a run, looked at by a person, and committed on purpose. Never overwrite a baseline just to make a diff pass. See [docs/golden-images.md](docs/golden-images.md).
 - Dependencies are pinned. A pin bump is its own commit and updates the manifest in the same commit.

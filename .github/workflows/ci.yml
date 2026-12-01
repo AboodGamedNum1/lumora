@@ -23,8 +23,10 @@ jobs:
       - name: Secret scan
         run: python3 tools/ci/secret_scan.py
   linux:
+    # Build, unit tests and software-renderer golden images. The sanitizer build lives in linux-sanitize so a slow
+    # ASan/UBSan run cannot eat this job's budget.
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install build dependencies
@@ -41,13 +43,10 @@ jobs:
         run: python3 -m unittest discover -s tools/golden
       - name: Python tool tests (fuzz corpus tool)
         run: python3 -m unittest discover -s tools/fuzz-tools/tests
-      - name: Build and test (ASan and UBSan)
-        run: python3 tools/ci/test.py --sanitize
+      - name: Build and test
+        run: python3 tools/ci/test.py --build-dir build
         env:
           SDL_VIDEODRIVER: dummy
-          # Leak detection is off: the software Vulkan driver (llvmpipe) leaves small allocations in
-          # unsymbolized third-party modules, with no Lumora frame. ASan memory-error checks and UBSan stay on.
-          ASAN_OPTIONS: detect_leaks=0
       - name: Golden failure report (diagnostic only)
         if: failure()
         run: |
@@ -67,6 +66,34 @@ jobs:
             build/golden-out
             build/Testing
             build/tests/shaders/*.h
+          if-no-files-found: ignore
+          retention-days: 7
+  linux-sanitize:
+    # ASan and UBSan on the same sources. Split from linux so the two runs are independent and each has its own budget.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libx11-dev libxext-dev libxtst-dev libxfixes-dev libxrender-dev libxinerama-dev \
+            libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxkbcommon-dev libwayland-dev \
+            libegl-dev libgles-dev libegl-mesa0 libgl1-mesa-dri libgl-dev libdrm-dev libgbm-dev libasound2-dev \
+            libvulkan-dev mesa-vulkan-drivers vulkan-validationlayers glslang-tools
+      - name: Build and test (ASan and UBSan)
+        run: python3 tools/ci/test.py --sanitize --build-dir build-sanitize
+        env:
+          SDL_VIDEODRIVER: dummy
+          # Leak detection is off: the software Vulkan driver (llvmpipe) leaves small allocations in
+          # unsymbolized third-party modules, with no Lumora frame. ASan memory-error checks and UBSan stay on.
+          ASAN_OPTIONS: detect_leaks=0
+      - name: Upload sanitizer test logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-sanitize-logs
+          path: build-sanitize/Testing
           if-no-files-found: ignore
           retention-days: 7
   fuzz-smoke:
