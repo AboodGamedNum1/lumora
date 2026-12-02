@@ -16,8 +16,9 @@ import java.io.FileInputStream
 /**
  * Proves the wallpaper draws the packaged scene on screen. The packaged scene is the wallpaper's
  * primary content, so no test hook is needed: the service draws it as soon as its engine runs. The
- * test sets our wallpaper through the shell, restarts the engine so its drawn-frame log line is
- * fresh, captures the screen, and compares sample points against a reference buffer rendered on
+ * test sets our wallpaper through the shell, waits for the drawn-frame log line (from this engine,
+ * or the one already running if the wallpaper was set earlier in the suite), captures the screen,
+ * and compares sample points against a reference buffer rendered on
  * the same device through NativeBridge.renderPackagePixels. The drawn-frame log line carries the
  * surface and buffer sizes; the test maps each display sample point into the buffer through the
  * centred visible rectangle they imply (the wallpaper surface is usually wider than the display,
@@ -77,11 +78,10 @@ class WallpaperPackageTest {
             inst.uiAutomation.dropShellPermissionIdentity()
         }
         println("set wallpaper: $out")
-        // Restart the engine after clearing the log, so the drawn-frame line below is produced by
-        // a fresh engine during this test even if the wallpaper was already set and running.
-        shell("logcat -c")
-        shell("am force-stop ${ctx.packageName}")
         shell("input keyevent KEYCODE_HOME")
+        // No logcat -c and no force-stop: force-stopping the package kills the instrumented test
+        // process itself (CI failure). An already-running engine's drawn-frame line is acceptable:
+        // the same surface and buffer sizes apply to the capture below.
         // Hang guard, not a performance assertion: waits for the drawn-frame log line.
         var log = ""
         var info: ComponentName? = null
