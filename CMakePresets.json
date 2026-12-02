@@ -31,10 +31,8 @@
     },
     {
       "name": "windows-msvc",
-      "displayName": "Windows MSVC (Visual Studio generator; unverified by the author)",
-      "inherits": "base",
-      "generator": "Visual Studio 18 2026",
-      "architecture": "x64"
+      "displayName": "Windows MSVC (platform default generator; unverified by the author)",
+      "inherits": "base"
     }
   ],
   "buildPresets": [
