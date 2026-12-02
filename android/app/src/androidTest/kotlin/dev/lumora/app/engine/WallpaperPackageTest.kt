@@ -111,9 +111,10 @@ class WallpaperPackageTest {
         val h = match.groupValues[4].toInt()
         val reference = NativeBridge.renderPackagePixels(packageBytes(), w, h)
         val png = shellBytes("screencap -p")
-        // Saved for CI artifacts before anything can fail: the maintainer's workflow PR pulls this
-        // directory into the uploaded reports.
-        val dir = File(ctx.getExternalFilesDir(null), "wallpaper-test")
+        // Saved for CI artifacts before anything can fail: internal storage, readable via run-as
+        // on this debuggable build; the external files dir is invisible to the adb shell user on
+        // API 30+. The maintainer's lane script pulls this directory into the uploaded reports.
+        val dir = File(ctx.filesDir, "wallpaper-test")
         dir.mkdirs()
         File(dir, "wallpaper-capture.png").writeBytes(png)
         if (reference != null) File(dir, "wallpaper-reference-${w}x${h}.rgba").writeBytes(reference)
