@@ -34,5 +34,5 @@ int main(int argc, char** argv) {
     return 0;
   }
   std::fprintf(stderr, "usage: lumora-packer pack <dir> <out.lumora> | verify <file.lumora>\n");
-  return 2;
+  return 64;
 }
