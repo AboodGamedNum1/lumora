@@ -122,9 +122,13 @@ class WallpaperPackageTest {
         if (reference == null) failures.add("reference render returned null for ${w}x${h}")
         if (shot == null) failures.add("screencap did not decode")
         // A 5x3 grid in the middle band: the outer 10% left/right, the top 15% (launcher
-        // date/search) and the bottom 10% (dock) are all excluded.
+        // date/search) and the bottom 30% are all excluded. The bottom row sits at 0.7, not
+        // 0.85: at 0.85 the API 34/36 emulators painted pure white launcher chrome over a dark
+        // reference neighbourhood, and the API 29 lanes read a uniform 0.90 of reference across
+        // the strip, consistent with a translucent scrim (a per-pixel renderer difference would
+        // not produce a uniform ratio), so that row measures launcher UI, not the wallpaper.
         val xs = floatArrayOf(0.15f, 0.32f, 0.5f, 0.68f, 0.85f)
-        val ys = floatArrayOf(0.2f, 0.5f, 0.85f)
+        val ys = floatArrayOf(0.2f, 0.45f, 0.7f)
         val points = Array(15) { xs[it % 5] to ys[it / 5] }
         val widths = IntArray(points.size)
         if (failures.isEmpty()) {
