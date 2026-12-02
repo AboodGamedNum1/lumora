@@ -83,6 +83,8 @@ class WallpaperPackageTest {
         }
         println("set wallpaper: $out")
         shell("input keyevent KEYCODE_HOME")
+        // Evidence capture is unconditional: the capture/reference files and the range-width line
+        // are written before any assertion fires, so a red lane still leaves its evidence.
         // No logcat -c and no force-stop: force-stopping the package kills the instrumented test
         // process itself (CI failure). An already-running engine's drawn-frame line is acceptable:
         // the same surface and buffer sizes apply to the capture below.
@@ -99,35 +101,44 @@ class WallpaperPackageTest {
         // If the shell refused to set the wallpaper, this emulator cannot run the test: skip.
         assumeTrue("shell did not set the wallpaper: $out", info?.packageName == ctx.packageName)
         val match = Regex("package frame drawn surface (\\d+)x(\\d+) buffer (\\d+)x(\\d+)").find(log)
+        // Unconditional dump: the drawn line, or the tail we saw, whatever happens next.
+        println("engine " + (match?.value ?: ("no drawn-frame line; log tail: " + log.lines().takeLast(8).joinToString(" | "))))
         // The mapping needs both sizes from the log; without them there is no honest mapping: skip.
         assumeTrue("drawn-frame log lacks surface/buffer sizes: $log", match != null)
-        println("engine " + match!!.value)
-        val sw = match.groupValues[1].toInt()
+        val sw = match!!.groupValues[1].toInt()
         val sh = match.groupValues[2].toInt()
         val w = match.groupValues[3].toInt()
         val h = match.groupValues[4].toInt()
         val reference = NativeBridge.renderPackagePixels(packageBytes(), w, h)
-        assertTrue("reference render returned null for ${w}x${h}", reference != null)
-        val ref = reference!!
         val png = shellBytes("screencap -p")
+        // Saved for CI artifacts before anything can fail: the maintainer's workflow PR pulls this
+        // directory into the uploaded reports.
+        val dir = File(ctx.getExternalFilesDir(null), "wallpaper-test")
+        dir.mkdirs()
+        File(dir, "wallpaper-capture.png").writeBytes(png)
+        if (reference != null) File(dir, "wallpaper-reference-${w}x${h}.rgba").writeBytes(reference)
         val shot = BitmapFactory.decodeByteArray(png, 0, png.size)
-        assertTrue("screencap did not decode", shot != null)
+        val failures = mutableListOf<String>()
+        if (reference == null) failures.add("reference render returned null for ${w}x${h}")
+        if (shot == null) failures.add("screencap did not decode")
+        // A 5x3 grid in the middle band: the outer 10% left/right, the top 15% (launcher
+        // date/search) and the bottom 10% (dock) are all excluded.
+        val xs = floatArrayOf(0.15f, 0.32f, 0.5f, 0.68f, 0.85f)
+        val ys = floatArrayOf(0.2f, 0.5f, 0.85f)
+        val points = Array(15) { xs[it % 5] to ys[it / 5] }
+        val widths = IntArray(points.size)
+        if (failures.isEmpty()) {
+        val ref = reference!!
+        val bmp = shot!!
         // At rest the display shows the centre of the wider surface; the buffer is stretched over
         // the whole surface. Map display pixels to float buffer source positions with the usual
         // pixel-centre convention.
-        val viewLeft = ((sw - shot.width) / 2).coerceAtLeast(0)
-        val viewTop = ((sh - shot.height) / 2).coerceAtLeast(0)
-        // Middle band only: the outer 10% left/right, the top 15% (launcher date/search) and the
-        // bottom 10% (dock) are all excluded.
-        val points = arrayOf(
-            0.15f to 0.2f, 0.15f to 0.5f, 0.15f to 0.85f,
-            0.85f to 0.2f, 0.85f to 0.5f, 0.85f to 0.85f,
-        )
-        val widths = IntArray(points.size)
+        val viewLeft = ((sw - bmp.width) / 2).coerceAtLeast(0)
+        val viewTop = ((sh - bmp.height) / 2).coerceAtLeast(0)
         for (pi in points.indices) {
             val (fx, fy) = points[pi]
-            val cx = (fx * shot.width).toInt().coerceIn(0, shot.width - 1)
-            val cy = (fy * shot.height).toInt().coerceIn(0, shot.height - 1)
+            val cx = (fx * bmp.width).toInt().coerceIn(0, bmp.width - 1)
+            val cy = (fy * bmp.height).toInt().coerceIn(0, bmp.height - 1)
             val bx = ((viewLeft + cx + 0.5f) * w / sw - 0.5f).coerceIn(0f, (w - 1).toFloat())
             val by = ((viewTop + cy + 0.5f) * h / sh - 0.5f).coerceIn(0f, (h - 1).toFloat())
             // The 2x2 reference texels the source position straddles: a resampled display pixel is
@@ -137,7 +148,7 @@ class WallpaperPackageTest {
             val y0 = by.toInt()
             val x1 = (x0 + 1).coerceAtMost(w - 1)
             val y1 = (y0 + 1).coerceAtMost(h - 1)
-            val got = shot.getPixel(cx, cy)
+            val got = bmp.getPixel(cx, cy)
             var width = 0
             for (c in 0 until 4) {
                 var lo = 255
@@ -152,24 +163,21 @@ class WallpaperPackageTest {
                 if (hi - lo > width) width = hi - lo
                 val shift = when (c) { 0 -> 16; 1 -> 8; 2 -> 0; else -> 24 }
                 val gotC = (got shr shift) and 0xFF
-                assertTrue(
-                    "at display ($fx,$fy) channel $c: capture $gotC outside [$lo,$hi]+-2 " +
-                        "(shot ${shot.width}x${shot.height}, surface ${sw}x${sh}, buffer ${w}x${h})",
-                    gotC >= lo - 2 && gotC <= hi + 2,
-                )
+                if (gotC < lo - 2 || gotC > hi + 2) {
+                    failures.add("at display ($fx,$fy) channel $c: capture $gotC outside [$lo,$hi]+-2 " +
+                        "(shot ${bmp.width}x${bmp.height}, surface ${sw}x${sh}, buffer ${w}x${h})")
+                }
             }
             widths[pi] = width
         }
+        }
         val sorted = widths.sorted()
-        val median = (sorted[sorted.size / 2 - 1] + sorted[sorted.size / 2]) / 2
+        val median = sorted[sorted.size / 2]
         // One compact line so the lane log's logcat tail keeps it; reported per lane in the closeout.
         println("package range widths: " +
             points.indices.joinToString(" ") { "(${points[it].first},${points[it].second})=${widths[it]}" } +
-            " median=$median")
-        // Saved for CI artifacts; the lane workflow pulls this directory into the uploaded reports.
-        val dir = File(ctx.getExternalFilesDir(null), "wallpaper-test")
-        dir.mkdirs()
-        File(dir, "wallpaper-capture.png").writeBytes(png)
-        File(dir, "wallpaper-reference-${w}x${h}.rgba").writeBytes(ref)
+            " median=$median" + if (failures.isEmpty()) "" else " (preconditions failed)")
+        // All failures asserted at the end, after the evidence above is out.
+        assertTrue("package capture check failed: " + failures.joinToString(" | "), failures.isEmpty())
     }
 }
