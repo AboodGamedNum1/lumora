@@ -639,7 +639,10 @@ TEST_CASE("largest stroke and fill workloads fit the exact work", "[vecdraw]") {
   const Result rm = run_case(many, 1, 2, {40, 4, 0, 0}, 16, 16);
   REQUIRE(rm.st == Status::TooManyContours);
   const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
-  REQUIRE(ms < 60000);  // a loose guard against a quadratic blow-up, also under the sanitizers
+  INFO("largest workloads took " << ms << " ms");
+  // A ceiling, not a budget: this case finishes in milliseconds, so tripping it means a workload went quadratic.
+  // It is a hang detector, and it stays even though the speed budgets elsewhere in the suite were removed.
+  REQUIRE(ms < 60000);
 }
 
 TEST_CASE("a path with no qualifying fill contour clears the mask", "[vecdraw]") {

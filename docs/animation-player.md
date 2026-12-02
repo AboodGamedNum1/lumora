@@ -97,9 +97,10 @@ if (evaluate_clip(scene, clip, seconds, Loop::Repeat, frame, why)) {
 Tests are in `tests/anim/player_tests.cpp` (target `lumora_anim_tests`). They cover every status and the check order,
 targets with slashes, duplicate ids, untouched properties, loop tables with negative, NaN and infinite times, failure
 behavior, determinism (byte images of the output scenes), a depth-5000 scene, an aurora-like scene with a parsed clip
-checked by values, and a scene of 10001 nodes with 100 tracks evaluated 1000 times under a 30 second cap.
+checked by values, and a scene of 10001 nodes with 100 tracks evaluated 1000 times.
 
 - Evidence comes from CPU unit tests run in CI and locally. Nothing measures rendering or a GPU.
-- The performance test checks a generous time cap, not a benchmark. Timing on other hosts will differ.
+- The heavy test reports the elapsed time in its output but asserts nothing about it. A wall-clock bound fails on a
+  busy machine and fails harder under a sanitizer, so time budgets belong in a benchmark that runs alone.
 - The deep-scene test builds and frees a 5000 level tree; the standard destructor of that tree is recursive and the
   test relies on the default stack size of the test host.

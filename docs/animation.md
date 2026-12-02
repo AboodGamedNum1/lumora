@@ -139,7 +139,7 @@ for (const Track& t : r.clip.tracks) {
 Tests are in `tests/anim/anim_tests.cpp` (Catch2, target `lumora_anim_tests`). They cover every status, hand-computed
 Step, Linear and CubicSpline values at key, quarter and mid times, slerp unit length, shortest path, endpoints,
 180 degrees and parallel keys, the loop tables, 240 fixed-seed random tracks (finite output, key values, Linear
-continuity, unit rotations), the JSON errors and hostile inputs, and a 100000-key track with a time cap.
+continuity, unit rotations), the JSON errors and hostile inputs, and a 100000-key track.
 
 - Evidence comes from CPU unit tests run in CI and locally. Nothing here measures GPU, rendering or real content.
 - The performance test measures one validation of a 100000-key track and then samples it 1000 times. Because every
