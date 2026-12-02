@@ -12,6 +12,17 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
+
 #include "importer.h"
 #include "zip_store.h"
 
@@ -147,6 +158,107 @@ void insert_trailing_after_stream(std::vector<std::uint8_t>& z, std::size_t data
     }
   }
   FAIL("central directory not found");
+}
+
+#ifdef _WIN32
+// Quotes one argument the way CommandLineToArgvW reads it back (CreateProcess takes one line).
+std::wstring quote_arg(const std::wstring& a) {
+  if (!a.empty() && a.find_first_of(L" \t\"") == std::wstring::npos) return a;
+  std::wstring r = L"\"";
+  std::size_t bs = 0;
+  for (const wchar_t c : a) {
+    if (c == L'\\') {
+      ++bs;
+      continue;
+    }
+    if (c == L'"') {
+      r.append(bs * 2 + 1, L'\\');
+      r += L'"';
+    } else {
+      r.append(bs, L'\\');
+      r += c;
+    }
+    bs = 0;
+  }
+  r.append(bs * 2, L'\\');
+  r += L'"';
+  return r;
+}
+#endif
+
+struct ProcessResult {
+  int exit_code = -1;
+  std::string out;
+};
+
+// Runs a program with an argument vector, never through a shell: the OS locates the executable
+// (lpApplicationName / the execv path), only the arguments are quoted, and the child's stdout and
+// stderr land in a file the caller owns, read back after exit. exit_code stays -1 when the
+// process could not be started.
+ProcessResult run_process(const std::filesystem::path& prog,
+                          const std::vector<std::filesystem::path>& args,
+                          const std::filesystem::path& out_file) {
+  ProcessResult res;
+#ifdef _WIN32
+  // argv[0] is a placeholder token: lpApplicationName carries the executable, but the tool still
+  // parses argv[1] and argv[2], so the line must lead with something for argv[0].
+  std::wstring line = quote_arg(prog.wstring());
+  for (const auto& a : args) {
+    line += L' ';
+    line += quote_arg(a.wstring());
+  }
+  SECURITY_ATTRIBUTES sa{};
+  sa.nLength = sizeof(sa);
+  sa.bInheritHandle = TRUE;
+  const HANDLE out = CreateFileW(out_file.wstring().c_str(), GENERIC_WRITE, FILE_SHARE_READ, &sa,
+                                 CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (out == INVALID_HANDLE_VALUE) return res;
+  STARTUPINFOW si{};
+  si.cb = sizeof(si);
+  si.dwFlags = STARTF_USESTDHANDLES;
+  si.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+  si.hStdOutput = out;
+  si.hStdError = out;
+  PROCESS_INFORMATION pi{};
+  std::vector<wchar_t> buf(line.begin(), line.end());
+  buf.push_back(L'\0');
+  if (!CreateProcessW(prog.wstring().c_str(), buf.data(), nullptr, nullptr, TRUE, 0, nullptr,
+                      nullptr, &si, &pi)) {
+    CloseHandle(out);
+    return res;
+  }
+  CloseHandle(out);
+  WaitForSingleObject(pi.hProcess, INFINITE);
+  DWORD code = 1;
+  GetExitCodeProcess(pi.hProcess, &code);
+  res.exit_code = static_cast<int>(code);
+  CloseHandle(pi.hProcess);
+  CloseHandle(pi.hThread);
+#else
+  const pid_t pid = fork();
+  if (pid < 0) return res;
+  if (pid == 0) {
+    const int fd = open(out_file.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
+    if (fd >= 0) {
+      dup2(fd, STDOUT_FILENO);
+      dup2(fd, STDERR_FILENO);
+    }
+    std::vector<std::string> store;
+    store.push_back(prog.string());
+    for (const auto& a : args) store.push_back(a.string());
+    std::vector<char*> argv;
+    for (auto& s : store) argv.push_back(s.data());
+    argv.push_back(nullptr);
+    execv(argv[0], argv.data());
+    _exit(127);
+  }
+  int status = 0;
+  waitpid(pid, &status, 0);
+  if (WIFEXITED(status)) res.exit_code = WEXITSTATUS(status);
+#endif
+  const auto bytes = read_file(out_file);
+  res.out.assign(bytes.begin(), bytes.end());
+  return res;
 }
 
 }  // namespace
@@ -367,14 +479,10 @@ TEST_CASE("deflate output longer than the declared size is an OutputLimit") {
 TEST_CASE("CLI smoke: lumora-import extracts a real sample package") {
   TempDir tmp;
   const auto target = tmp.p / "out";
-  const auto log = tmp.p / "log.txt";
-  const std::string cmd = "\"" + std::string(LUMORA_IMPORT_CLI_PATH) + "\" \"" +
-                          (std::filesystem::path(LUMORA_SAMPLES_DIR) / "aurora.lumora").string() +
-                          "\" \"" + target.string() + "\" > \"" + log.string() + "\" 2>&1";
-  const int rc = std::system(cmd.c_str());
-  CHECK(rc == 0);
-  const auto out = read_file(log);
-  const std::string text(out.begin(), out.end());
-  CHECK(text.find("status: Ok") != std::string::npos);
+  const auto r = run_process(std::filesystem::path(LUMORA_IMPORT_CLI_PATH),
+                             {std::filesystem::path(LUMORA_SAMPLES_DIR) / "aurora.lumora", target},
+                             tmp.p / "log.txt");
+  CHECK(r.exit_code == 0);
+  CHECK(r.out.find("status: Ok") != std::string::npos);
   CHECK(std::filesystem::exists(target / "manifest.json"));
 }
