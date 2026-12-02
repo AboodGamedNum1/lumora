@@ -1,3 +1,12 @@
+# The KTX dependency is written in C, and a C target's usage requirements can only be resolved in a
+# directory where C is enabled. The Android app declares only CXX in its own project() call, so C is
+# enabled here too; nothing in this project is written in C.
+get_property(_lumora_languages GLOBAL PROPERTY ENABLED_LANGUAGES)
+if(NOT "C" IN_LIST _lumora_languages)
+  enable_language(C)
+endif()
+unset(_lumora_languages)
+
 add_library(lumora_core STATIC src/version.cpp rhi/src/rhi.cpp package/entry_policy.cpp package/json_limits.cpp package/zip_audit.cpp package/extract_plan.cpp package/load_budget.cpp package/capabilities.cpp audio/analysis.cpp timing/fixed_step.cpp lifecycle/crash_breaker.cpp lifecycle/mic_state.cpp lifecycle/pacing.cpp lifecycle/frame_stats.cpp lifecycle/vsync.cpp lifecycle/render_gate.cpp lifecycle/power_policy.cpp image/png.cpp image/atlas.cpp anim/animation.cpp anim/player.cpp anim/easing.cpp particles/particles.cpp color/color.cpp spline/spline.cpp geom/geom.cpp xform/xform.cpp batch/batch.cpp grid/grid.cpp textlayout/textlayout.cpp raster/raster.cpp composite/composite.cpp noise/noise.cpp resample/resample.cpp sdf/sdf.cpp spatial/spatial.cpp glb/glb.cpp tess/tess.cpp clip/clip.cpp stroke/stroke.cpp flatten/flatten.cpp outline/outline.cpp vecdraw/vecdraw.cpp ttf/ttf.cpp textrun/textrun.cpp input/offset_filter.cpp diag/diag_log.cpp dither/dither.cpp glyphcache/glyph_cache.cpp fixed/fixed.cpp shelfpack/shelf_pack.cpp varint/varint.cpp glyphblit/glyph_blit.cpp prng/prng.cpp linebreak/linebreak.cpp rect/rect.cpp boxfilter/box_filter.cpp damage/damage.cpp ring/byte_ring.cpp histogram/histogram.cpp slotmap/slot_map.cpp rle/rle.cpp xxh32/xxh32.cpp base64/base64.cpp bitio/bitio.cpp utf16/utf16.cpp ivset/ivset.cpp zorder/zorder.cpp decfmt/decfmt.cpp bitset/bitset.cpp utf8/utf8.cpp spans/spans.cpp hex/hex.cpp checksum/checksum.cpp nodetree/nodetree.cpp scene/json_value.cpp scene/manifest.cpp scene/checksums.cpp scene/scene.cpp scene/zip_store.cpp scene/pack_dir.cpp globmatch/globmatch.cpp texcache/texcache.cpp ktx2/ktx2.cpp package/importer.h package/importer.cpp )
 target_include_directories(lumora_core PUBLIC include rhi/include package scene image anim particles color spline geom xform batch grid textlayout raster composite noise resample sdf spatial tess clip stroke glb flatten outline nodetree vecdraw ttf rect damage ring)
 target_compile_features(lumora_core PUBLIC cxx_std_23)
@@ -76,6 +85,12 @@ if(LUMORA_ENABLE_SPIRV_CROSS)
   target_compile_definitions(lumora_core PUBLIC LUMORA_HAS_SPIRV_CROSS=1)
   message(STATUS "Lumora: SPIRV-Cross converter enabled")
 endif()
+# KTX 2.0 container reader dependency for core/ktx2. The link has no consumer until the wrapper lands in the
+# next pull request; the dependency is wired here so that pull request only changes core/ktx2.
+include(Dependencies)
+lumora_fetch_ktx()
+target_link_libraries(lumora_core PRIVATE ktx_read)
+
 target_sources(lumora_core PRIVATE scene/settings.cpp)
 
 # Sandboxed Lua host for the M3S slice (docs/scripting-slice.md). Off by default; the CI test entry point turns it on.

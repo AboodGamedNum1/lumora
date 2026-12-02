@@ -1,4 +1,5 @@
 # Pinned dependencies. Versions and licenses are recorded in docs/dependency-manifest.md.
+include_guard(GLOBAL)
 include(FetchContent)
 set(FETCHCONTENT_QUIET OFF)
 
@@ -85,4 +86,45 @@ function(lumora_fetch_lua)
     target_compile_options(lumora_lua PRIVATE -w)
   endif()
   set_target_properties(lumora_lua PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endfunction()
+
+# KTX-Software 4.4.2 (Apache-2.0), the container reader behind core/ktx2. Fetched from the release tarball
+# with the hash recorded in docs/dependency-manifest.md. Only the read-only library is built and used: no
+# encoder, no tools, no test or documentation targets, no Vulkan or GL upload helpers. ETC1 unpacking stays
+# off because it is the only file in this dependency under the Ericsson license, and nothing in the project
+# unpacks ETC1 on the CPU. ASTC is pinned to SSE2 rather than the AVX2 default so the library runs on any
+# x86-64 host; on arm64 the ASTC encoder selects NEON itself and the x86 ISA options are ignored.
+function(lumora_fetch_ktx)
+  if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+  endif()
+  FetchContent_Declare(ktx
+    URL https://codeload.github.com/KhronosGroup/KTX-Software/tar.gz/refs/tags/v4.4.2
+    URL_HASH SHA256=9412cb45045a503005acd47d98f9e8b47154634a50b4df21e17a1dfa8971d323)
+  # Populate and add the subdirectory ourselves instead of FetchContent_MakeAvailable: its EXCLUDE_FROM_ALL
+  # option needs CMake 3.28 and this project supports 3.22.
+  FetchContent_Populate(ktx)
+  set(KTX_FEATURE_KTX1 ON CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_KTX2 ON CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_ETC_UNPACK OFF CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_VK_UPLOAD OFF CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_GL_UPLOAD OFF CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_TOOLS OFF CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_TESTS OFF CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_DOC OFF CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_JNI OFF CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_PY OFF CACHE BOOL "" FORCE)
+  set(KTX_FEATURE_LOADTEST_APPS OFF CACHE BOOL "" FORCE)
+  set(ASTCENC_ISA_SSE2 ON CACHE BOOL "" FORCE)
+  set(ASTCENC_ISA_AVX2 OFF CACHE BOOL "" FORCE)
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+  # Pin the third-party subproject to C++17 for the length of the add_subdirectory call so none of its
+  # targets inherit the C++23 of this project.
+  set(_lumora_saved_cxx_standard "${CMAKE_CXX_STANDARD}")
+  set(_lumora_saved_cxx_standard_required "${CMAKE_CXX_STANDARD_REQUIRED}")
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+  add_subdirectory(${ktx_SOURCE_DIR} ${ktx_BINARY_DIR} EXCLUDE_FROM_ALL)
+  set(CMAKE_CXX_STANDARD "${_lumora_saved_cxx_standard}")
+  set(CMAKE_CXX_STANDARD_REQUIRED "${_lumora_saved_cxx_standard_required}")
 endfunction()

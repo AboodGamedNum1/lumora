@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
-project(Lumora VERSION 0.0.1 LANGUAGES CXX)
+# C is enabled alongside C++ because the KTX-Software dependency declares no languages of its own in its
+# project() call and inherits these; it is C and C++. Nothing in this project is written in C.
+project(Lumora VERSION 0.0.1 LANGUAGES C CXX)
 
 # Language level: the plan targets C++26 where the pinned toolchains support it.
 # Until docs/cpp-standard.md says a feature is available on every pinned compiler,
