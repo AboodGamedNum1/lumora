@@ -50,11 +50,11 @@ jobs:
       - name: Golden failure report (diagnostic only)
         if: failure()
         run: |
-          for r in cpu-reference; do
-            if [ -d build/golden-out/$r ]; then
-              python3 tools/golden/golden_report.py --actual-dir build/golden-out/$r --baseline-dir tests/golden/$r \
-                --report-md build/golden-out/report-$r.md --images-dir build/golden-out/report-images-$r || true
-              cat build/golden-out/report-$r.md >> "$GITHUB_STEP_SUMMARY" || true
+          for d in cpu-reference/render2d cpu-reference/script; do
+            if [ -d build/golden-out/$d ]; then
+              python3 tools/golden/golden_report.py --actual-dir build/golden-out/$d --baseline-dir tests/golden/cpu-reference \
+                --report-md build/golden-out/report-${d#*/}.md --images-dir build/golden-out/report-images-${d#*/} || true
+              cat build/golden-out/report-${d#*/}.md >> "$GITHUB_STEP_SUMMARY" || true
             fi
           done
       - name: Upload golden images and test logs

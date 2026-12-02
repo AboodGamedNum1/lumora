@@ -66,10 +66,10 @@ runs its tests.
 ## Reading a failure
 
 On a failure or a missing baseline, the test writes `<scene>.actual.ppm`, and for a pixel mismatch also
-`<scene>.diff.ppm`, to `golden-out/cpu-reference/` inside the build directory. In the diff image, a red pixel is a
-pixel beyond the tolerance. To see how far off it is, run `ppm_diff.py` on the baseline and the actual image. A
-bounding box that hugs one object points to a change in that layer. A whole-image difference points to a change in
-sampling or blending.
+`<scene>.diff.ppm`, to `golden-out/cpu-reference/render2d/` or `golden-out/cpu-reference/script/` inside the build
+directory, depending on which test wrote it. In the diff image, a red pixel is a pixel beyond the tolerance. To see
+how far off it is, run `ppm_diff.py` on the baseline and the actual image. A bounding box that hugs one object
+points to a change in that layer. A whole-image difference points to a change in sampling or blending.
 
 ## Other tests in the same file
 

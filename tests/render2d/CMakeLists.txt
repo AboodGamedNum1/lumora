@@ -10,4 +10,4 @@ lumora_module_test(render2d
   DEFINES
     LUMORA_SAMPLES_DIR="${CMAKE_SOURCE_DIR}/samples"
     LUMORA_GOLDEN_CPU_DIR="${CMAKE_SOURCE_DIR}/tests/golden/cpu-reference"
-    LUMORA_GOLDEN_CPU_OUT_DIR="${CMAKE_BINARY_DIR}/golden-out/cpu-reference")
+    LUMORA_GOLDEN_CPU_OUT_DIR="${CMAKE_BINARY_DIR}/golden-out/cpu-reference/render2d")
