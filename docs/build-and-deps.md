@@ -28,6 +28,8 @@ What a library must pass:
 5. Anything that parses untrusted scene data stays inside the Section 15 validation and fuzz coverage.
 6. Wrapped behind a thin interface where it touches the core, so a swap stays possible.
 
+A wrapper around a library follows the same test: it exists only while it holds something of ours (limits, status codes, cross-platform pinning) or while the library is not yet proven on Windows and Android. A pass-through wrapper is not written, and a wrapper whose library is proven and which holds no policy is removed, with the library's own names used in its place. What makes a library proven is recorded in the module document or in its manifest row: builds on Windows and Android, measured size, our tests and the fuzz target green, no open upstream problem that touches us.
+
 What is a recorded reason to write it ourselves: the library fails one of the six points above, or the code is product logic no library covers. Adding a dependency is normal work: choose the upstream, check the license, pin the version or commit, fetch it with CMake FetchContent, add the row to `docs/dependency-manifest.md` in the same commit, and run CI.
 
 What this changes in practice (candidates, each confirmed or rejected at the milestone that needs it):

@@ -2,7 +2,7 @@
 
 Every direct dependency is pinned here with license, upstream and policy. License rule: Apache-2.0 compatible only, no GPL or AGPL (see `docs/build-and-deps.md`, Section 14.1).
 
-Adding a library is normal work. Take the maintained upstream, check the license against the rule, pin the version, tag or commit, fetch it with CMake FetchContent, add its row here in the same commit, and run CI. When a library replaces a hand-written module, the same pull request updates the module row in `PLAN.md` and says what was removed. Removing a dependency follows the same path in reverse: delete the row, delete the fetch, run CI.
+Adding a library is normal work. Take the maintained upstream, check the license against the rule, pin the version, tag or commit, fetch it with CMake FetchContent, add its row here in the same commit, and run CI. When a library replaces a hand-written module, the same pull request updates the module row in `PLAN.md` and says what was removed. Removing a dependency follows the same path in reverse: delete the row, delete the fetch, run CI. A dependency that is wrapped in our own layer records two things in its row: what the wrapper holds, and the proof condition for removing it. Once the library is proven on Windows and Android, its size is measured and acceptable, our tests and the fuzz target are green, and no open upstream problem touches us, a wrapper that holds no policy of ours is removed and the library's names are used directly.
 
 | Dependency | Pin | License | Upstream | How fetched | Used by | Platforms tested |
 |---|---|---|---|---|---|---|
