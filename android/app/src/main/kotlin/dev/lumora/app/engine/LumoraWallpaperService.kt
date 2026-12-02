@@ -172,7 +172,9 @@ class LumoraWallpaperService : WallpaperService() {
                 canvas.drawColor(Color.BLACK)
                 canvas.drawBitmap(bmp, null, Rect(dx, 0, canvas.width + dx, canvas.height), null)
                 frameCount++
-                Log.i(TAG, "package frame drawn ${bmp.width}x${bmp.height}")
+                // Both sizes: the capture test maps screen points into the buffer through the
+                // centred visible rectangle they imply (the surface is wider than the display).
+                Log.i(TAG, "package frame drawn surface ${canvas.width}x${canvas.height} buffer ${bmp.width}x${bmp.height}")
             } finally {
                 holder.unlockCanvasAndPost(canvas)
             }
@@ -253,12 +255,23 @@ class LumoraWallpaperService : WallpaperService() {
             val holder = surfaceHolder
             val canvas: Canvas = try { holder.lockCanvas() } catch (e: Exception) { null } ?: return
             try {
-                val t = (frameTimeNanos / 1_000_000L) % 6000 / 6000f
                 if (safeMode) { // breaker tripped: static safe background, no animation
                     canvas.drawColor(Color.DKGRAY)
                     canvas.drawText("Lumora safe mode", 24f, 64f, paint)
                     return
                 }
+                if (packageBytes != null) {
+                    // A package is bundled but has no good frame: its first render is in flight or
+                    // a render failed (the failure is logged on the worker). Show the static safe
+                    // screen, never the animated demo; a failed re-render with a last good frame
+                    // takes the package branch above and keeps that frame instead.
+                    canvas.drawColor(Color.DKGRAY)
+                    canvas.drawText("Lumora safe mode", 24f, 64f, paint)
+                    stop()
+                    return
+                }
+                // No package bundled: the animated demo is the fallback content.
+                val t = (frameTimeNanos / 1_000_000L) % 6000 / 6000f
                 canvas.drawColor(Color.HSVToColor(floatArrayOf(t * 360f, 0.5f, 0.35f)))
                 val w = canvas.width.toFloat()
                 val h = canvas.height.toFloat()

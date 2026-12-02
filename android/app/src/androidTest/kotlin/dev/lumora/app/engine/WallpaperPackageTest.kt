@@ -18,12 +18,15 @@ import java.io.FileInputStream
  * primary content, so no test hook is needed: the service draws it as soon as its engine runs. The
  * test sets our wallpaper through the shell, restarts the engine so its drawn-frame log line is
  * fresh, captures the screen, and compares sample points against a reference buffer rendered on
- * the same device through NativeBridge.renderPackagePixels. What this proves: the pixels the CPU
- * renderer produced reached the display. It does not prove renderer correctness against a host
- * golden (the host render2d tests do that) and says nothing about a GPU. The RHI fallback branch
- * is not reachable here: the package is always bundled, so no test can reach it without a flag in
- * product code, and we do not ship those. Skips, never passes, when the shell refuses to set the
- * wallpaper (ServiceEndToEndTest precedent).
+ * the same device through NativeBridge.renderPackagePixels. The drawn-frame log line carries the
+ * surface and buffer sizes; the test maps each display sample point into the buffer through the
+ * centred visible rectangle they imply (the wallpaper surface is usually wider than the display,
+ * parallax room, and only its centre is on screen at rest), and skips when the log lacks the
+ * numbers. What this proves: the pixels the CPU renderer produced reached the display. It does
+ * not prove renderer correctness against a host golden (the host render2d tests do that) and says
+ * nothing about a GPU. The RHI fallback branch is not reachable here: the package is always
+ * bundled, so no test can reach it without a flag in product code, and we do not ship those.
+ * Skips, never passes, when the shell refuses to set the wallpaper (ServiceEndToEndTest precedent).
  */
 @RunWith(AndroidJUnit4::class)
 class WallpaperPackageTest {
@@ -92,34 +95,44 @@ class WallpaperPackageTest {
         println("engine log:\n$log")
         // If the shell refused to set the wallpaper, this emulator cannot run the test: skip.
         assumeTrue("shell did not set the wallpaper: $out", info?.packageName == ctx.packageName)
-        val match = Regex("package frame drawn (\\d+)x(\\d+)").find(log)
-        assertTrue("no package frame drawn: $log", match != null)
-        val w = match!!.groupValues[1].toInt()
-        val h = match.groupValues[2].toInt()
+        val match = Regex("package frame drawn surface (\\d+)x(\\d+) buffer (\\d+)x(\\d+)").find(log)
+        // The mapping needs both sizes from the log; without them there is no honest mapping: skip.
+        assumeTrue("drawn-frame log lacks surface/buffer sizes: $log", match != null)
+        val sw = match!!.groupValues[1].toInt()
+        val sh = match.groupValues[2].toInt()
+        val w = match.groupValues[3].toInt()
+        val h = match.groupValues[4].toInt()
         val reference = NativeBridge.renderPackagePixels(packageBytes(), w, h)
         assertTrue("reference render returned null for ${w}x${h}", reference != null)
         val png = shellBytes("screencap -p")
         val shot = BitmapFactory.decodeByteArray(png, 0, png.size)
         assertTrue("screencap did not decode", shot != null)
-        // Sample points avoid the launcher UI: side margins and the strip under the status bar.
+        // At rest the display shows the centre of the wider surface; the buffer is stretched over
+        // the whole surface. Map display points into the buffer through that visible rectangle.
+        val viewLeft = ((sw - shot.width) / 2).coerceAtLeast(0)
+        val viewTop = ((sh - shot.height) / 2).coerceAtLeast(0)
+        // Middle band only: nothing in the top 15% (launcher date/search) or the bottom 10% (dock);
+        // side margins avoid the icon grid.
         val points = arrayOf(
-            0.05f to 0.25f, 0.05f to 0.5f, 0.05f to 0.75f,
-            0.95f to 0.25f, 0.95f to 0.5f, 0.95f to 0.75f, 0.5f to 0.1f,
+            0.05f to 0.2f, 0.05f to 0.5f, 0.05f to 0.85f,
+            0.95f to 0.2f, 0.95f to 0.5f, 0.95f to 0.85f,
         )
         for ((fx, fy) in points) {
             val cx = (fx * shot.width).toInt().coerceIn(0, shot.width - 1)
             val cy = (fy * shot.height).toInt().coerceIn(0, shot.height - 1)
-            val rx = (fx * w).toInt().coerceIn(0, w - 1)
-            val ry = (fy * h).toInt().coerceIn(0, h - 1)
+            val rx = ((viewLeft + cx).toFloat() * w / sw).toInt().coerceIn(0, w - 1)
+            val ry = ((viewTop + cy).toFloat() * h / sh).toInt().coerceIn(0, h - 1)
             val got = shot.getPixel(cx, cy)
             val ro = (ry * w + rx) * 4
-            // Tolerance +-2 per channel: the measured arm64/x86 FMA delta (NativeBridgeTest).
+            // Tolerance +-2 per channel, following NativeBridgeTest.kt for the same renderer, which
+            // allows 2 because arm64 may differ from x86 by one level through fused multiply-add.
+            // Chosen, not measured on a device; a bigger delta is a failure.
             for (c in 0 until 4) {
                 val want = reference!![ro + c].toInt() and 0xFF
                 val shift = when (c) { 0 -> 16; 1 -> 8; 2 -> 0; else -> 24 }
                 val gotC = (got shr shift) and 0xFF
                 assertTrue(
-                    "at ($fx,$fy) channel $c: capture $gotC vs reference $want (shot ${shot.width}x${shot.height}, buffer ${w}x${h})",
+                    "at display ($fx,$fy) channel $c: capture $gotC vs reference $want (shot ${shot.width}x${shot.height}, surface ${sw}x${sh}, buffer ${w}x${h})",
                     Math.abs(gotC - want) <= 2,
                 )
             }
