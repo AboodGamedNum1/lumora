@@ -223,16 +223,18 @@ Java_dev_lumora_app_NativeBridge_renderPackage(JNIEnv* env, jobject /*thiz*/, jb
   return env->NewStringUTF(out.c_str());
 }
 
-// Largest side renderPackagePixels accepts. 2048x2048 RGBA is 16 MiB, the biggest buffer this
-// entry point may allocate; the wallpaper slice asks for 256x568.
-constexpr jint kMaxPackageRenderSide = 2048;
+// Largest side renderPackagePixels accepts, and the largest RGBA buffer it may allocate: 1024 per
+// side and 4 MiB in total. The wallpaper slice asks for 256x568.
+constexpr jint kMaxPackageRenderSide = 1024;
+constexpr std::uint64_t kMaxPackageRenderBytes = 4u * 1024u * 1024u;
 
 // Renders a .lumora package from bytes with the CPU reference renderer at the requested size and
 // returns RGBA pixels, or nullptr on any failure. Dimensions are validated before anything is
-// allocated: a non-positive side, a side above kMaxPackageRenderSide, or an RGBA byte count that
-// does not fit a jsize each return nullptr, so a bad size from Kotlin never becomes a bad
-// allocation. (With the side cap the product cannot actually overflow; the check stays so a raised
-// cap cannot silently reintroduce it.) Software rendering only: nothing about a GPU.
+// allocated: a non-positive side, a side above kMaxPackageRenderSide, an RGBA byte count above
+// kMaxPackageRenderBytes, or one that does not fit a jsize each return nullptr, so a bad size from
+// Kotlin never becomes a bad allocation. (With the side cap the byte cap and the jsize overflow
+// cannot actually trip; the checks stay so a raised side cap cannot silently reintroduce them.)
+// Software rendering only: nothing about a GPU.
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_dev_lumora_app_NativeBridge_renderPackagePixels(JNIEnv* env, jobject /*thiz*/, jbyteArray bytes,
                                                      jint width, jint height) {
@@ -241,6 +243,7 @@ Java_dev_lumora_app_NativeBridge_renderPackagePixels(JNIEnv* env, jobject /*thiz
   if (width > kMaxPackageRenderSide || height > kMaxPackageRenderSide) return nullptr;
   const std::uint64_t pixel_bytes =
       static_cast<std::uint64_t>(width) * static_cast<std::uint64_t>(height) * 4u;
+  if (pixel_bytes > kMaxPackageRenderBytes) return nullptr;
   if (pixel_bytes > static_cast<std::uint64_t>(std::numeric_limits<jsize>::max())) return nullptr;
   const jsize n = env->GetArrayLength(bytes);
   std::vector<std::uint8_t> z(static_cast<std::size_t>(n));

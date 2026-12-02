@@ -18,7 +18,6 @@ import android.view.Choreographer
 import android.util.Log
 import android.view.SurfaceHolder
 import dev.lumora.app.NativeBridge
-import java.io.File
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -72,13 +71,16 @@ class LumoraWallpaperService : WallpaperService() {
                 addAction(Intent.ACTION_SCREEN_ON)
                 addAction(Intent.ACTION_SCREEN_OFF)
             })
-            renderThread.start()
-            renderHandler = Handler(renderThread.looper)
             packageBytes = try {
                 assets.open(PACKAGE_ASSET).use { it.readBytes() }
             } catch (t: Throwable) {
                 Log.w(TAG, "sample package asset missing: $t")
                 null
+            }
+            // The render worker only exists when a package is bundled; the RHI fallback does not use it.
+            if (packageBytes != null) {
+                renderThread.start()
+                renderHandler = Handler(renderThread.looper)
             }
         }
 
@@ -97,7 +99,7 @@ class LumoraWallpaperService : WallpaperService() {
             unregisterReceiver(screenReceiver)
             stop()
             closeRenderer()
-            renderThread.quitSafely()
+            if (::renderHandler.isInitialized) renderThread.quitSafely()
             breaker.onCleanStop()
             super.onDestroy()
         }
@@ -126,6 +128,7 @@ class LumoraWallpaperService : WallpaperService() {
         // Renders the packaged scene off the UI thread. Only the latest offset matters: a render
         // in flight finishes, then one more runs for the newest offset if one arrived.
         private fun schedulePackageRender(offset: Float) {
+            if (safeMode) return
             val bytes = packageBytes ?: return
             pendingOffset.set(offset)
             if (!renderInFlight.compareAndSet(false, true)) return
@@ -175,11 +178,6 @@ class LumoraWallpaperService : WallpaperService() {
             }
         }
 
-        // Instrumented tests force the Canvas path with a flag file in the app's files dir, so the
-        // package drawing can be captured on emulators where the RHI demo would otherwise win. The
-        // name is duplicated in WallpaperPackageTest.kt (no shared constant without another file).
-        private fun canvasForced(): Boolean = File(filesDir, FORCE_CANVAS_FILE).exists()
-
         override fun onSurfaceDestroyed(holder: SurfaceHolder) {
             policy.onSurfaceDestroyed()
             stop()
@@ -189,8 +187,11 @@ class LumoraWallpaperService : WallpaperService() {
 
         private fun openRenderer(holder: SurfaceHolder) {
             if (safeMode || renderer != 0L) return
-            if (canvasForced()) {
-                Log.i(TAG, "Canvas path forced by $FORCE_CANVAS_FILE (test flag)")
+            if (packageBytes != null) {
+                // The packaged scene is the primary content and draws with lockCanvas; the RHI
+                // renderer would own the same surface's native window, so it is not created. The
+                // RHI demo is the fallback, used when no package is bundled or fails to load.
+                Log.i(TAG, "packaged scene bundled, Canvas path; RHI renderer not created")
                 return
             }
             renderer = try { NativeBridge.engineCreate(holder.surface) } catch (e: Throwable) { 0L }
@@ -243,7 +244,7 @@ class LumoraWallpaperService : WallpaperService() {
                 countFps(frameTimeNanos)
                 return
             }
-            if (packageBitmap != null) {
+            if (!safeMode && packageBitmap != null) {
                 // The packaged scene owns the Canvas path: draw it once and stop the frame loop.
                 drawPackageFrame()
                 stop()
@@ -282,6 +283,5 @@ class LumoraWallpaperService : WallpaperService() {
         private const val PACKAGE_RENDER_MAX_W = 256
         private const val PACKAGE_RENDER_MAX_H = 568
         private const val PARALLAX_SHIFT_PX = 16f
-        private const val FORCE_CANVAS_FILE = "lumora_force_canvas"
     }
 }
