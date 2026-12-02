@@ -48,7 +48,9 @@ and removed again if the import does not finish. An existing directory with any 
 rejected with TargetNotEmpty before anything is touched. An existing non-directory at the target
 path is WriteFailed. The free-space query runs on the first existing ancestor of the target;
 NoSpace is the plan's InsufficientSpace verdict, free bytes below the total uncompressed size plus
-`ExtractLimits::reserve_bytes`.
+`ExtractLimits::reserve_bytes`. The empty-target precondition is what makes foreign-file survival
+structural rather than tested, so it must not be loosened on the assumption that the tests still
+cover a looser rule.
 
 ## Status mapping
 

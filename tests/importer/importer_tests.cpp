@@ -218,7 +218,11 @@ TEST_CASE("corrupt deflate data mid-write cleans up everything created") {
   const auto r = import_package(z.data(), z.size(), root);
   CHECK(r.status == ImportStatus::BadEntry);
   CHECK(r.verdict == "BadBlockType");
-  CHECK(r.removed_paths == 3);  // sub/a.txt, sub/, and the root this call created
+  // The created set is exactly {root/sub/a.txt, root/sub, root}: each one is gone, and the
+  // removal count matches that set, including the root the importer itself created.
+  CHECK(r.removed_paths == 3);
+  CHECK_FALSE(std::filesystem::exists(root / "sub" / "a.txt"));
+  CHECK_FALSE(std::filesystem::exists(root / "sub"));
   CHECK_FALSE(std::filesystem::exists(root));
 }
 
