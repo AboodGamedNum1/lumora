@@ -25,6 +25,7 @@ endif()
 
 add_subdirectory(core)
 add_subdirectory(tools/packer)
+add_subdirectory(tools/importer)
 
 if(LUMORA_BUILD_TESTS)
   enable_testing()

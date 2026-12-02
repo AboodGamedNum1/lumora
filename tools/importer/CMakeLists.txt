@@ -1,0 +1,4 @@
+add_executable(lumora_importer main.cpp)
+target_link_libraries(lumora_importer PRIVATE lumora_core)
+set_target_properties(lumora_importer PROPERTIES OUTPUT_NAME lumora-import)
+lumora_target_warnings(lumora_importer)
