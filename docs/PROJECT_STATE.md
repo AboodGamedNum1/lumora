@@ -9,7 +9,7 @@ last_updated: 2026-12-02
 M3, Scene format and packer (M0, M1 and M2 are done). Exit criteria: see `docs/milestones.md`; status table in `PLAN.md`.
 
 ## Done
-- 2026-12-02: 91 pure math, combinatorics and graph modules deleted by owner decision, with their tests and docs pages; none had a consumer in the engine and no optional target was created. Libraries are the default for components from here on, and a thin wrapper in front of a library is allowed only while it holds policy of ours (see `docs/coding-standards.md`).
+- 2026-12-02: 91 pure math, combinatorics and graph modules deleted by owner decision (merged dd4d87f, PR #185, 14 of 14 checks green on the exact head), with their tests and docs pages; none had a consumer in the engine and no optional target was created. Libraries are the default for components from here on, and a thin wrapper in front of a library is allowed only while it holds policy of ours (see `docs/coding-standards.md`).
 - M2 exit criteria met, CI-verified in https://github.com/Captain3BoOd/lumora/actions/runs/45658378405 (commit 2c3853c): the wallpaper service runs in its own process on the API 29, 34 and 36 emulators, draws through the RHI GLES window surface at the frame cap, crash-loop breaker, flavors, Direct Boot rule and AAB path. Software evidence only. Caveats in PLAN.md section 5b.
 - M1 exit criteria met, CI-verified in https://github.com/Captain3BoOd/lumora/actions/runs/45639527288 (commit 0c78fcc): Vulkan on lavapipe (Linux and Windows), GLES on llvmpipe and on the API 29 emulator, D3D12 on WARP, golden images per renderer, CodeQL. Carry-over is in PLAN.md section 6.
 - M1 step 4: golden-image harness with tolerance and a lavapipe triangle baseline, https://github.com/Captain3BoOd/lumora/actions/runs/45590514447.
