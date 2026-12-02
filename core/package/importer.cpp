@@ -177,6 +177,7 @@ ImportResult import_package(const std::uint8_t* data, std::size_t size, const st
     if (ze.method == 0) {
       // Stored: copied verbatim, but only when the declared sizes agree (zip_audit enforces this;
       // the check is repeated here rather than trusting it).
+      // Defensive only: the audit forces stored sizes equal, so no test reaches this; not dead code.
       if (ze.compressed_bytes != ze.uncompressed_bytes) {
         ImportResult r = fail(ImportStatus::BadEntry, "StoredSizeMismatch");
         r.removed_paths = cleanup_file_phase(done, false);

@@ -96,6 +96,59 @@ void patch_method_99(std::vector<std::uint8_t>& z) {
   FAIL("central directory not found");
 }
 
+void put_u32le(std::vector<std::uint8_t>& z, std::size_t off, std::uint32_t v) {
+  z[off] = static_cast<std::uint8_t>(v & 0xFF);
+  z[off + 1] = static_cast<std::uint8_t>((v >> 8) & 0xFF);
+  z[off + 2] = static_cast<std::uint8_t>((v >> 16) & 0xFF);
+  z[off + 3] = static_cast<std::uint8_t>(v >> 24);
+}
+
+// Sets the declared uncompressed size of a single-entry archive in the local and central headers.
+void patch_uncompressed_size(std::vector<std::uint8_t>& z, std::uint32_t v) {
+  REQUIRE(z.size() > 30);
+  REQUIRE(z[0] == 'P');
+  put_u32le(z, 22, v);
+  for (std::size_t i = 4; i + 28 < z.size(); ++i) {
+    if (z[i] == 'P' && z[i + 1] == 'K' && z[i + 2] == 1 && z[i + 3] == 2) {
+      put_u32le(z, i + 24, v);
+      return;
+    }
+  }
+  FAIL("central directory not found");
+}
+
+std::uint32_t get_u32le(const std::vector<std::uint8_t>& z, std::size_t off) {
+  return static_cast<std::uint32_t>(z[off]) | (static_cast<std::uint32_t>(z[off + 1]) << 8) |
+         (static_cast<std::uint32_t>(z[off + 2]) << 16) |
+         (static_cast<std::uint32_t>(z[off + 3]) << 24);
+}
+
+// Inserts n bytes immediately after the single entry's deflate stream (before the central
+// directory), raises the declared compressed size by n in both headers, and fixes the central
+// directory offset in the end record. The stream itself is untouched: inflate finishes at the
+// final block with the n inserted bytes never read.
+void insert_trailing_after_stream(std::vector<std::uint8_t>& z, std::size_t data_end,
+                                  std::uint32_t n) {
+  REQUIRE(z.size() > 30);
+  REQUIRE(z[0] == 'P');
+  const std::uint32_t compressed = get_u32le(z, 18);
+  z.insert(z.begin() + static_cast<std::ptrdiff_t>(data_end), n, 0xAB);
+  put_u32le(z, 18, compressed + n);
+  for (std::size_t i = 4; i + 24 < z.size(); ++i) {
+    if (z[i] == 'P' && z[i + 1] == 'K' && z[i + 2] == 1 && z[i + 3] == 2) {
+      put_u32le(z, i + 20, compressed + n);
+      const std::size_t e = z.size() - 22;
+      REQUIRE(z[e] == 'P');
+      REQUIRE(z[e + 1] == 'K');
+      REQUIRE(z[e + 2] == 5);
+      REQUIRE(z[e + 3] == 6);
+      put_u32le(z, e + 16, get_u32le(z, e + 16) + n);
+      return;
+    }
+  }
+  FAIL("central directory not found");
+}
+
 }  // namespace
 
 TEST_CASE("happy path imports a real sample package and the imported tree loads") {
@@ -239,6 +292,54 @@ TEST_CASE("non-empty target is rejected and its content survives") {
   CHECK(r.removed_paths == 0);
   REQUIRE(std::filesystem::exists(root / "foreign.txt"));
   CHECK(read_file(root / "foreign.txt") == std::vector<std::uint8_t>{'f'});
+}
+
+TEST_CASE("deflate output shorter than the declared size is a SizeMismatch") {
+  TempDir tmp;
+  lumora::scene::FileMap m;
+  m["short.bin"] = patterned(100 * 1024);
+  auto z = lumora::scene::write_zip(m);
+
+  const auto audit = lumora::package::audit_zip(z.data(), z.size());
+  REQUIRE(audit.verdict == lumora::package::ZipVerdict::Ok);
+  REQUIRE(audit.entries.size() == 1);
+  REQUIRE(audit.entries[0].method == 8);
+  // Declare an uncompressed size 16 bytes larger than the stream really holds: inflate succeeds
+  // but returns fewer bytes than declared. The other direction (output longer than declared) is
+  // caught earlier, because inflate refuses to grow past the declared size and reports OutputLimit.
+  patch_uncompressed_size(z, static_cast<std::uint32_t>(audit.entries[0].uncompressed_bytes + 16));
+
+  const auto root = tmp.p / "out";
+  const auto r = import_package(z.data(), z.size(), root);
+  CHECK(r.status == ImportStatus::BadEntry);
+  CHECK(r.verdict == "SizeMismatch");
+  CHECK(r.removed_paths == 1);  // the root this call created; the entry was never written
+  CHECK_FALSE(std::filesystem::exists(root));
+}
+
+TEST_CASE("deflate stream with trailing bytes is a CompressedSizeMismatch") {
+  TempDir tmp;
+  lumora::scene::FileMap m;
+  m["trailing.bin"] = patterned(100 * 1024);
+  auto z = lumora::scene::write_zip(m);
+
+  const auto audit = lumora::package::audit_zip(z.data(), z.size());
+  REQUIRE(audit.verdict == lumora::package::ZipVerdict::Ok);
+  REQUIRE(audit.entries.size() == 1);
+  REQUIRE(audit.entries[0].method == 8);
+  // Pad the entry's data region with 8 bytes past the end of the deflate stream: inflate finishes
+  // at the final block with 8 of the declared bytes never read, so consumed != compressed_bytes.
+  // (Only patching the size fields does not work: the audit flags the padded range as an Overlap.)
+  const std::size_t data_end = static_cast<std::size_t>(
+      audit.entries[0].data_offset + audit.entries[0].compressed_bytes);
+  insert_trailing_after_stream(z, data_end, 8);
+
+  const auto root = tmp.p / "out";
+  const auto r = import_package(z.data(), z.size(), root);
+  CHECK(r.status == ImportStatus::BadEntry);
+  CHECK(r.verdict == "CompressedSizeMismatch");
+  CHECK(r.removed_paths == 1);  // the root this call created; the entry was never written
+  CHECK_FALSE(std::filesystem::exists(root));
 }
 
 TEST_CASE("CLI smoke: lumora-import extracts a real sample package") {
