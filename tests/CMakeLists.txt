@@ -150,3 +150,10 @@ if(LUMORA_ENABLE_LUA)
   add_subdirectory(script)
 endif()
 add_subdirectory(importer)
+
+# The Android app bundles its own copy of the sample package; it must stay byte-identical to the
+# packer output it was copied from.
+add_test(NAME android_aurora_asset
+         COMMAND ${CMAKE_COMMAND} -E compare_files
+                 ${CMAKE_SOURCE_DIR}/android/app/src/main/assets/aurora.lumora
+                 ${CMAKE_SOURCE_DIR}/samples/aurora.lumora)

@@ -19,5 +19,12 @@ object NativeBridge {
     /** Loads a .lumora package from bytes and renders it on the CPU reference renderer. "OK ..." or "ERR ...". */
     external fun renderPackage(bytes: ByteArray): String
 
+    /**
+     * Renders a .lumora package from bytes on the CPU reference renderer at the given size and
+     * returns RGBA pixels (width * height * 4 bytes), or null on any failure, including a
+     * non-positive or oversized dimension (the native side caps each side at 2048).
+     */
+    external fun renderPackagePixels(bytes: ByteArray, width: Int, height: Int): ByteArray?
+
     external fun glesWindowTriangle(surface: android.view.Surface): String
 }

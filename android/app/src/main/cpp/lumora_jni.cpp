@@ -2,6 +2,8 @@
 #include <jni.h>
 
 #include <cstdio>
+#include <cstdint>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -219,4 +221,45 @@ Java_dev_lumora_app_NativeBridge_renderPackage(JNIEnv* env, jobject /*thiz*/, jb
            std::to_string(q[1]) + "," + std::to_string(q[2]) + "," + std::to_string(q[3]);
   }
   return env->NewStringUTF(out.c_str());
+}
+
+// Largest side renderPackagePixels accepts. 2048x2048 RGBA is 16 MiB, the biggest buffer this
+// entry point may allocate; the wallpaper slice asks for 256x568.
+constexpr jint kMaxPackageRenderSide = 2048;
+
+// Renders a .lumora package from bytes with the CPU reference renderer at the requested size and
+// returns RGBA pixels, or nullptr on any failure. Dimensions are validated before anything is
+// allocated: a non-positive side, a side above kMaxPackageRenderSide, or an RGBA byte count that
+// does not fit a jsize each return nullptr, so a bad size from Kotlin never becomes a bad
+// allocation. (With the side cap the product cannot actually overflow; the check stays so a raised
+// cap cannot silently reintroduce it.) Software rendering only: nothing about a GPU.
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_dev_lumora_app_NativeBridge_renderPackagePixels(JNIEnv* env, jobject /*thiz*/, jbyteArray bytes,
+                                                     jint width, jint height) {
+  using namespace lumora;
+  if (width <= 0 || height <= 0) return nullptr;
+  if (width > kMaxPackageRenderSide || height > kMaxPackageRenderSide) return nullptr;
+  const std::uint64_t pixel_bytes =
+      static_cast<std::uint64_t>(width) * static_cast<std::uint64_t>(height) * 4u;
+  if (pixel_bytes > static_cast<std::uint64_t>(std::numeric_limits<jsize>::max())) return nullptr;
+  const jsize n = env->GetArrayLength(bytes);
+  std::vector<std::uint8_t> z(static_cast<std::size_t>(n));
+  env->GetByteArrayRegion(bytes, 0, n, reinterpret_cast<jbyte*>(z.data()));
+  auto zr = scene::read_zip_store(z.data(), z.size());
+  if (!zr.ok) return nullptr;
+  auto lr = scene::load_package(zr.files);
+  if (!lr.ok()) return nullptr;
+  render2d::TextureMap tex;
+  std::string err;
+  if (!render2d::load_textures(lr.scene, zr.files, tex, err)) return nullptr;
+  render2d::View v;
+  v.width = static_cast<std::uint32_t>(width);
+  v.height = static_cast<std::uint32_t>(height);
+  const auto img = render2d::render_scene(lr.scene, tex, v);
+  if (!img.valid()) return nullptr;
+  jbyteArray out = env->NewByteArray(static_cast<jsize>(pixel_bytes));
+  if (out == nullptr) return nullptr;
+  env->SetByteArrayRegion(out, 0, static_cast<jsize>(pixel_bytes),
+                          reinterpret_cast<const jbyte*>(img.rgba.data()));
+  return out;
 }
