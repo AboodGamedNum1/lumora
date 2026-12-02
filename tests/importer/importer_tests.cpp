@@ -305,8 +305,8 @@ TEST_CASE("deflate output shorter than the declared size is a SizeMismatch") {
   REQUIRE(audit.entries.size() == 1);
   REQUIRE(audit.entries[0].method == 8);
   // Declare an uncompressed size 16 bytes larger than the stream really holds: inflate succeeds
-  // but returns fewer bytes than declared. The other direction (output longer than declared) is
-  // caught earlier, because inflate refuses to grow past the declared size and reports OutputLimit.
+  // but returns fewer bytes than declared. The other direction (declared smaller than the stream
+  // produces) caps inflate at the declared size and is the OutputLimit case below.
   patch_uncompressed_size(z, static_cast<std::uint32_t>(audit.entries[0].uncompressed_bytes + 16));
 
   const auto root = tmp.p / "out";
@@ -338,6 +338,28 @@ TEST_CASE("deflate stream with trailing bytes is a CompressedSizeMismatch") {
   const auto r = import_package(z.data(), z.size(), root);
   CHECK(r.status == ImportStatus::BadEntry);
   CHECK(r.verdict == "CompressedSizeMismatch");
+  CHECK(r.removed_paths == 1);  // the root this call created; the entry was never written
+  CHECK_FALSE(std::filesystem::exists(root));
+}
+
+TEST_CASE("deflate output longer than the declared size is an OutputLimit") {
+  TempDir tmp;
+  lumora::scene::FileMap m;
+  m["long.bin"] = patterned(100 * 1024);
+  auto z = lumora::scene::write_zip(m);
+
+  const auto audit = lumora::package::audit_zip(z.data(), z.size());
+  REQUIRE(audit.verdict == lumora::package::ZipVerdict::Ok);
+  REQUIRE(audit.entries.size() == 1);
+  REQUIRE(audit.entries[0].method == 8);
+  // Declare an uncompressed size 16 bytes smaller than the stream really holds: inflate caps at
+  // the declared size and stops with OutputLimit, which the importer maps to BadEntry.
+  patch_uncompressed_size(z, static_cast<std::uint32_t>(audit.entries[0].uncompressed_bytes - 16));
+
+  const auto root = tmp.p / "out";
+  const auto r = import_package(z.data(), z.size(), root);
+  CHECK(r.status == ImportStatus::BadEntry);
+  CHECK(r.verdict == "OutputLimit");
   CHECK(r.removed_paths == 1);  // the root this call created; the entry was never written
   CHECK_FALSE(std::filesystem::exists(root));
 }
